@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أغراض البيت</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="أغراض البيت">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a2540">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="claude:search" content="أداة عربية لإدارة ميزانية مشتريات البيت الشهرية: قائمة مشتريات بداية الشهر، قائمة أسبوعية للأغراض الطازجة، قائمة انتظار، وسجل لكل طلب مع المتبقي من الميزانية. تنبّه عند الشراء في غير يوم التسوق أو عند تجاوز الحد. تشبه متتبع مصاريف أو قائمة تسوق بميزانية.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6fa,#0b1220);--card:light-dark(#fff,#131d2f);--ink:light-dark(#0a2540,#e6eef8);--mut:light-dark(#5b6b80,#94a3b8);--line:light-dark(#e2e8f0,#22304a);--sea:#0a2540;--sky:#8fd3ff;--pink:#ff5c8a;--warn:light-dark(#d23a68,#ff7aa0);--ok:light-dark(#0a6b8a,#8fd3ff);--btn:light-dark(#0a2540,#8fd3ff);--btnInk:light-dark(#fff,#0a2540);--soft:light-dark(#eef4fb,#18243a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Tajawal',system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header{background:var(--sea);color:#fff;padding:22px 0 26px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:20px;margin:0;font-weight:700;color:var(--sky)}
+.top .day{font-size:15px;color:#cfe3f5}
+.big{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;margin-top:18px;align-items:end}
+.left small{display:block;color:#cfe3f5;font-size:15px}
+.amt{font-size:clamp(44px,9vw,76px);font-weight:800;line-height:1.05;letter-spacing:-1px}
+.amt span{font-size:.38em;font-weight:500;color:#cfe3f5;letter-spacing:0}
+.amt.over{color:var(--pink)}
+.sub{color:#cfe3f5;margin-top:6px}
+.sub b{color:#fff}
+.bars{display:grid;gap:12px}
+.bar label{display:flex;justify-content:space-between;font-size:14px;color:#cfe3f5;margin-bottom:4px}
+.bar label b{color:#fff;font-weight:700}
+.track{height:12px;border-radius:8px;background:rgba(255,255,255,.14);overflow:hidden}
+.fill{height:100%;background:var(--sky);border-radius:8px}
+.fill.over{background:var(--pink)}
+.cta{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.cta button{min-height:48px;border-radius:12px;border:0;padding:0 22px;font-weight:700;font-size:16px}
+.cta .main{background:var(--pink);color:#fff}
+.cta .alt{background:rgba(255,255,255,.12);color:#fff}
+nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;padding:14px 14px;color:var(--mut);text-decoration:none;font-weight:500;border-bottom:3px solid transparent}
+nav a.on{color:var(--ink);border-color:var(--pink);font-weight:700}
+nav a i{font-style:normal;background:var(--pink);color:#fff;border-radius:10px;padding:0 7px;font-size:12px;margin-inline-start:4px}
+main{padding:22px 0 60px}
+section{display:none}section.on{display:block}
+h2{font-size:24px;margin:0 0 4px;line-height:1.2}
+.lead{color:var(--mut);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.steps{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.steps li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
+.steps .n{width:34px;height:34px;border-radius:50%;background:var(--sea);color:var(--sky);display:grid;place-items:center;font-weight:800}
+.steps b{display:block}
+.steps span{color:var(--mut);font-size:15px}
+.split{display:flex;height:40px;border-radius:10px;overflow:hidden;margin:10px 0 8px}
+.split div{display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mut)}
+.legend b{color:var(--ink)}
+.estbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.estbar .v{font-size:22px;font-weight:800}
+.note{border-radius:12px;padding:12px 14px;font-size:15px;margin:10px 0}
+.note.warn{background:light-dark(#ffe8ef,#3a1a26);color:var(--warn)}
+.note.ok{background:var(--soft);color:var(--ok)}
+.cat{font-weight:700;font-size:14px;color:var(--mut);margin:16px 0 4px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.row input[type=checkbox]{width:22px;height:22px;accent-color:var(--sea)}
+.row .nm{font-size:16px}
+.row .q{color:var(--mut);font-size:14px}
+.row.done .nm{text-decoration:line-through;color:var(--mut)}
+.row .pr{width:78px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;text-align:center}
+.x{border:0;background:none;color:var(--mut);font-size:22px;width:36px;height:36px;border-radius:8px}
+.x:hover{background:var(--soft);color:var(--warn)}
+.add{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin-top:14px}
+.add.m{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr) auto}
+input[type=text],input[type=number],input[type=date],select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);font-size:16px;width:100%}
+.btn{min-height:44px;border:0;border-radius:10px;padding:0 18px;background:var(--btn);color:var(--btnInk);font-weight:700}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.pink{background:var(--pink);color:#fff}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:start;padding:10px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:500;font-size:14px}
+td.n{font-weight:700;white-space:nowrap}
+.tag{font-size:12px;padding:2px 8px;border-radius:10px;background:var(--soft);white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat small{color:var(--mut);display:block;font-size:14px}
+.stat b{font-size:26px}
+.stat b.over{color:var(--warn)}
+.empty{color:var(--mut);text-align:center;padding:20px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.fields label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+dialog{border:0;border-radius:18px;padding:0;width:min(520px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(5,15,30,.6)}
+.dlg{padding:22px}
+.dlg h3{margin:0 0 14px;font-size:22px}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px;margin-top:8px}
+.chk input{width:20px;height:20px}
+.foot{display:flex;gap:8px;justify-content:flex-start;margin-top:16px;flex-wrap:wrap}
+.toast{position:fixed;bottom:20px;inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:var(--sea);color:#fff;padding:10px 18px;border-radius:12px;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+.save{font-size:13px;color:#9fb6cc}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px}
+.hist{display:grid;grid-template-columns:5.5em minmax(0,1fr) 5em;gap:10px;align-items:center;padding:7px 0;font-size:14px}
+.hist .stk{display:flex;height:18px;border-radius:6px;overflow:hidden;background:var(--soft)}
+.hist b{text-align:end}
+select.bk{min-height:36px;padding:4px 6px;font-size:14px;width:auto}
+@media(max-width:720px){.big{grid-template-columns:1fr;gap:18px}.add,.add.m{grid-template-columns:1fr 1fr}.add input:first-child{grid-column:1/-1}.row{grid-template-columns:auto minmax(0,1fr) auto auto}.row .q{display:none}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top"><h1>أغراض البيت</h1><div class="day" id="today"></div></div>
+    <div class="big">
+      <div class="left">
+        <small>المتبقي لك هذا الشهر</small>
+        <div class="amt" id="remain">5,000 <span>ر.س</span></div>
+        <div class="sub" id="remainSub"></div>
+        <div class="cta">
+          <button class="main" id="btnOrder">سجّل طلب شراء</button>
+          <button class="alt" id="btnWait">تذكرت شيئاً؟ أضفه للانتظار</button>
+        </div>
+      </div>
+      <div class="bars" id="bars"></div>
+    </div>
+  </div>
+</header>
+
+<nav><div class="wrap" id="tabs">
+  <a href="#home" data-t="home">الخطة</a>
+  <a href="#month" data-t="month">مشتريات الشهر</a>
+  <a href="#week" data-t="week">الأسبوعية</a>
+  <a href="#wait" data-t="wait">قائمة الانتظار</a>
+  <a href="#dine" data-t="dine">المطاعم والقهوة</a>
+  <a href="#online" data-t="online">أونلاين</a>
+  <a href="#save" data-t="save">التوفير</a>
+  <a href="#log" data-t="log">سجل الطلبات</a>
+  <a href="#setup" data-t="setup">الإعدادات</a>
+</div></nav>
+
+<main class="wrap">
+  <section id="s-home">
+    <div id="pendBox"></div>
+    <h2>كيف تمشي الخطة</h2>
+    <p class="lead">بدل ما تطلب كل يومين بـ 70 و100 و200 ريال، صار عندك موعدان فقط للشراء: مرة بداية الشهر، ومرة كل أسبوع.</p>
+    <div class="grid2">
+      <div class="card">
+        <ol class="steps" id="steps"></ol>
+      </div>
+      <div class="card">
+        <b>توزيع الـ <span id="bTotal"></span> ريال</b>
+        <div class="split" id="split"></div>
+        <div class="legend" id="legend"></div>
+        <div class="note ok" id="orderGoal"></div>
+        <div class="note warn" id="nextDay"></div>
+      </div>
+    </div>
+    <div class="card">
+      <b>قواعد تمنع الصرف الزائد</b>
+      <ol class="steps" style="margin-top:12px">
+        <li><div class="n">١</div><div><b>لا تطلب خارج يوم التسوق</b><span>أي شيء تتذكره في نص الأسبوع يروح لقائمة الانتظار، وتشتريه مع طلب الأسبوع.</span></div></li>
+        <li><div class="n">٢</div><div><b>سجّل كل طلب فور ما تدفع</b><span>من أمازون أو نينجا أو السوبرماركت، حتى لو 20 ريال. الرقم الكبير فوق يتحدّث مباشرة.</span></div></li>
+        <li><div class="n">٣</div><div><b>اطلب من القائمة فقط</b><span>افتح القائمة وانسخها، وابحث عن أصنافها في التطبيق، ولا تتصفح العروض.</span></div></li>
+        <li><div class="n">٤</div><div><b>طلب واحد كبير أوفر من عشرة صغار</b><span>رسوم التوصيل والإضافات العشوائية هي اللي توصّل المبلغ إلى 15,000.</span></div></li>
+        <li><div class="n">٥</div><div><b>الاحتياطي للطوارئ فقط</b><span>إذا خلص شيء ضروري قبل موعده. وإذا ما استخدمته يبقى توفيراً لك.</span></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="s-month">
+    <h2>مشتريات بداية الشهر</h2>
+    <p class="lead">المواد الجافة والمجمدات والتنظيف، تُشترى مرة واحدة في أول أسبوع. الأسعار المكتوبة تقديرية، فعدّلها حسب أسعارك.</p>
+    <div class="card">
+      <div class="estbar"><div>التكلفة التقديرية للقائمة</div><div class="v" id="mEst"></div></div>
+      <div class="track" style="background:var(--soft)"><div class="fill" id="mEstFill" style="background:var(--sea)"></div></div>
+      <div id="mEstNote"></div>
+      <div id="mList"></div>
+      <form class="add m" id="mAdd">
+        <input type="text" id="mName" placeholder="اسم الصنف" required>
+        <input type="text" id="mQty" placeholder="الكمية">
+        <input type="number" id="mPrice" placeholder="السعر" min="0" step="1" inputmode="decimal">
+        <select id="mCat"></select>
+        <button class="btn">إضافة</button>
+      </form>
+      <div class="tools">
+        <button class="btn ghost" id="mCopy">نسخ الأصناف المتبقية</button>
+        <button class="btn ghost" id="mReset">إلغاء كل علامات الشراء</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="s-week">
+    <h2>مشتريات الأسبوع <span id="wNo"></span></h2>
+    <p class="lead">الأشياء الطازجة فقط، مرة في الأسبوع يوم <b id="wDay"></b>. العلامات تبدأ من جديد كل أسبوع تلقائياً.</p>
+    <div class="card">
+      <div class="estbar"><div>التقدير مقابل ميزانية الأسبوع</div><div class="v" id="wEst"></div></div>
+      <div class="track" style="background:var(--soft)"><div class="fill" id="wEstFill" style="background:var(--sea)"></div></div>
+      <div id="wWaitNote"></div>
+      <div id="wList"></div>
+      <form class="add" id="wAdd">
+        <input type="text" id="wName" placeholder="صنف أسبوعي ثابت" required>
+        <input type="text" id="wQty" placeholder="الكمية">
+        <input type="number" id="wPrice" placeholder="السعر" min="0" step="1" inputmode="decimal">
+        <button class="btn">إضافة</button>
+      </form>
+      <div class="tools"><button class="btn ghost" id="wCopy">نسخ قائمة هذا الأسبوع</button></div>
+    </div>
+  </section>
+
+  <section id="s-wait">
+    <h2>قائمة الانتظار</h2>
+    <p class="lead">هنا تكتب أي شيء تتذكره بين أيام التسوق بدل ما تطلبه فوراً. يوم التسوق تشتريه مع طلب الأسبوع، وكثير منه بتكتشف إنك ما تحتاجه.</p>
+    <div class="card">
+      <form class="add" id="qAdd" style="grid-template-columns:minmax(0,1fr) auto;margin-top:0">
+        <input type="text" id="qName" placeholder="مثال: ورق قصدير" required>
+        <button class="btn">أضف</button>
+      </form>
+      <div id="qList"></div>
+    </div>
+  </section>
+
+  <section id="s-dine">
+    <h2>المطاعم والقهوة</h2>
+    <p class="lead">ميزانية منفصلة عن البيت، وما تاخذ منها أبداً. السقف الأسبوعي هو الأهم: إذا خلص، باقي الأسبوع أكل وقهوة من البيت.</p>
+    <div class="grid2">
+      <div class="card">
+        <div class="estbar"><b>المطاعم</b><div class="v" id="dRest"></div></div>
+        <div class="track" style="background:var(--soft)"><div class="fill" id="dRestFill"></div></div>
+        <div id="dRestWeek"></div>
+        <div class="tools">
+          <button class="btn ghost" data-quick="rest" data-note="عشاء الخميس">عشاء الخميس</button>
+          <button class="btn ghost" data-quick="rest" data-note="عشاء الجمعة">عشاء الجمعة</button>
+          <button class="btn ghost" data-quick="rest" data-note="فطور السبت">فطور السبت</button>
+          <button class="btn ghost" data-quick="rest" data-note="عشاء السبت">عشاء السبت</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="estbar"><b>القهوة</b><div class="v" id="dCoffee"></div></div>
+        <div class="track" style="background:var(--soft)"><div class="fill" id="dCoffeeFill"></div></div>
+        <div id="dCoffeeWeek"></div>
+        <div class="tools">
+          <button class="btn ghost" data-quick="coffee" data-note="قهوة الويكند">قهوة الويكند</button>
+          <button class="btn ghost" data-quick="coffee" data-note="قهوة وسط الأسبوع">قهوة وسط الأسبوع</button>
+        </div>
+      </div>
+    </div>
+    <div class="card"><b>طلعات هذا الشهر</b><div id="dList"></div></div>
+  </section>
+
+  <section id="s-online">
+    <h2>مشتريات أونلاين</h2>
+    <p class="lead">ملابس وأغراض شخصية من أمازون وشي إن ونون وغيرها. ما لها ميزانية، بس كل شي ينكتب هنا عشان تشوف وين تروح الفلوس كل شهر.</p>
+    <div class="stats" id="oStats"></div>
+    <div class="grid2">
+      <div class="card">
+        <b>قائمة الرغبات: قاعدة الـ 48 ساعة</b>
+        <p class="lead" style="margin:4px 0 0">اكتب الشي اللي تبي تشتريه بدل ما تشتريه فوراً. بعد يومين يصير «جاهز»، وإذا لسا تبيه اشتره. أغلب الرغبات تروح لحالها، واللي تلغيه ينحسب لك توفير.</p>
+        <form class="add" id="wishAdd" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto">
+          <input type="text" id="wishName" placeholder="مثال: جزمة رياضية" required>
+          <input type="number" id="wishPrice" placeholder="السعر" min="0" step="1" inputmode="decimal">
+          <button class="btn">أضف</button>
+        </form>
+        <div id="wishList"></div>
+      </div>
+      <div class="card">
+        <div class="estbar"><b>مشتريات هذا الشهر</b><button class="btn" data-quick="online" data-note="">سجّل مشترى</button></div>
+        <div id="oList"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s-save">
+    <h2>التوفير</h2>
+    <p class="lead">كم توفّر مقارنة بمصروفك القديم، وكيف يتغيّر صرفك من شهر لشهر.</p>
+    <div class="stats" id="svStats"></div>
+    <div class="card"><b>آخر 6 شهور</b><div class="legend" style="margin:8px 0">
+      <span><i class="dot" style="background:#0a2540"></i> البيت</span><span><i class="dot" style="background:#3d7fb0"></i> المطاعم</span><span><i class="dot" style="background:#8fd3ff"></i> القهوة</span><span><i class="dot" style="background:#ff5c8a"></i> أونلاين</span></div>
+      <div id="svHist"></div></div>
+    <div class="card"><b>نصائح للتوفير</b><ol class="steps" id="tips" style="margin-top:12px"></ol></div>
+  </section>
+
+  <section id="s-log">
+    <h2>سجل الطلبات</h2>
+    <p class="lead">كل طلب دفعته هذا الشهر. الهدف 6 طلبات أو أقل: طلب الشهر، و4 طلبات أسبوعية، وطلب طارئ واحد كحد أقصى.</p>
+    <div class="stats" id="logStats"></div>
+    <div class="card"><div id="logTable"></div></div>
+  </section>
+
+  <section id="s-setup">
+    <h2>الإعدادات</h2>
+    <p class="lead">غيّر الميزانية أو التوزيع أو يوم التسوق. الاحتياطي يُحسب تلقائياً من الباقي.</p>
+    <div class="card">
+      <div class="fields">
+        <label>الميزانية الشهرية (ر.س)<input type="number" id="setBudget" min="0" step="50"></label>
+        <label>مشتريات بداية الشهر<input type="number" id="setMonthly" min="0" step="50"></label>
+        <label>ميزانية كل أسبوع (×4)<input type="number" id="setWeekly" min="0" step="10"></label>
+        <label>يوم التسوق الأسبوعي<select id="setDay"></select></label>
+        <label>ميزانية المطاعم الشهرية<input type="number" id="setRest" min="0" step="50"></label>
+        <label>ميزانية القهوة الشهرية<input type="number" id="setCoffee" min="0" step="10"></label>
+        <label>مصروف البيت قبل الخطة<input type="number" id="setBase" min="0" step="100"></label>
+      </div>
+      <div id="setNote"></div>
+      <div class="tools"><button class="btn" id="setSave">حفظ الإعدادات</button><button class="btn ghost" id="setDefaults">إرجاع القوائم الافتراضية</button></div>
+    </div>
+    <div class="card" id="auto">
+      <h2 style="font-size:20px">التسجيل التلقائي من Apple Pay</h2>
+      <p class="lead">كل ما تدفع بالبطاقة عن طريق Apple Pay، الآيفون يرسل المبلغ واسم المتجر لهذي الصفحة، وتنسجّل لحالها. البقالة تروح للبيت، والمطاعم والكوفيهات تروح لأقسامها، وشي إن ونمشي وغيرها تروح لأونلاين. أمازون ونون وأي متجر ما أعرفه يطلع لك في «الخطة» عشان تختار القسم.</p>
+      <p style="margin:0 0 6px">الرابط اللي تحطه في الاختصار:</p>
+      <input type="text" id="autoUrl" readonly value="">
+      <p class="lead" id="storeNote" style="margin-top:10px"></p>
+      <div class="tools"><button class="btn ghost" id="autoCopy">نسخ الرابط</button></div>
+      
+    </div>
+  </section>
+</main>
+
+<dialog id="dOrder"><form class="dlg" id="fOrder" method="dialog">
+  <h3>تسجيل طلب شراء</h3>
+  <div class="fields">
+    <label>المبلغ المدفوع (ر.س)<input type="number" id="oAmount" min="1" step="0.01" inputmode="decimal" required></label>
+    <label>من أين<select id="oStore"><option>نينجا</option><option>أمازون</option><option>سوبرماركت</option><option>أخرى</option></select></label>
+    <label>نوع الطلب<select id="oBucket"><option value="month">مشتريات الشهر</option><option value="week">طلب الأسبوع</option><option value="reserve">طارئ (من الاحتياطي)</option><option value="rest">مطاعم</option><option value="coffee">قهوة</option><option value="online">مشتريات أونلاين</option></select></label>
+    <label>التاريخ<input type="date" id="oDate"></label>
+  </div>
+  <label style="display:grid;gap:4px;font-size:14px;color:var(--mut);margin-top:12px">ملاحظة (اختياري)<input type="text" id="oNote" placeholder="مثال: خبز وحليب"></label>
+  <div id="oWarn"></div>
+  <label class="chk" id="oConfirmWrap" hidden><input type="checkbox" id="oConfirm"> أعرف أن هذا يتجاوز ميزانيتي وأريد تسجيله</label>
+  <div class="foot">
+    <button class="btn pink" id="oSave" value="save">تسجيل</button>
+    <button class="btn ghost" id="oToWait" type="button" hidden>أضفه للانتظار بدلاً من ذلك</button>
+    <button class="btn ghost" value="cancel" formnovalidate>إلغاء</button>
+  </div>
+</form></dialog>
+
+<dialog id="dWait"><form class="dlg" id="fWait" method="dialog">
+  <h3>أضف لقائمة الانتظار</h3>
+  <p style="color:var(--mut);margin-top:-6px">لا تطلبه الآن، بتشتريه يوم <b class="dayName"></b>.</p>
+  <input type="text" id="dwName" placeholder="ماذا تحتاج؟" required>
+  <div class="foot"><button class="btn" value="save">أضف</button><button class="btn ghost" value="cancel" formnovalidate>إلغاء</button></div>
+</form></dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const TIPS=[
+ ['استخدم بطاقة الكاش باك لكل المشتريات','بطاقتك RB Visa Credit Cashback ترجع لك نسبة من كل عملية. ادفع فيها كل مشتريات البيت والمطاعم، وسدّد الفاتورة كاملة قبل موعدها عشان ما تدفع فوائد تاكل الكاش باك.'],
+ ['طلب واحد يتعدّى حد التوصيل المجاني','خمس طلبات صغيرة يعني خمس رسوم توصيل. اجمع أغراضك في قائمة الانتظار واطلبها مرة وحدة.'],
+ ['قارن سعر الحبة أو الكيلو، مو سعر العبوة','العبوة الكبيرة مو دايماً أرخص، والعروض أحياناً تكون على عبوات أصغر.'],
+ ['جرّب العلامة الخاصة بالمتجر','في المنظفات والمناديل والرز والسكر الفرق في الجودة بسيط، والفرق في السعر واضح.'],
+ ['عشاء واحد في البيت بدل المطعم','كل عشاء عائلي في البيت بدل المطعم يوفّر حوالي 225 ريال، يعني قرابة 900 ريال بالشهر لو صار مرة كل أسبوع.'],
+ ['قاعدة الـ 48 ساعة للمشتريات الأونلاين','اكتب الشي في قائمة الرغبات وانتظر يومين. إذا لسا تبيه اشتره، وإذا نسيته فما كنت تحتاجه.'],
+ ['اطفي إشعارات العروض في تطبيقات التوصيل','إشعار «خصم 30% لفترة محدودة» هو اللي يخليك تطلب وأنت ما تحتاج.'],
+ ['ادّخر أول الشهر، مو آخره','أول ما ينزل الراتب حوّل الفرق اللي تبي توفّره لحساب ادخار، واصرف من الباقي.'],
+ ['لا تتسوق وأنت جوعان','الطلب وأنت جوعان يزيد الأصناف اللي ما كانت في القائمة.']];
+const CATS=['مواد أساسية','لحوم ومجمدات','مشروبات وخفيف','منظفات','عناية شخصية'];
+const uid=()=>Math.random().toString(36).slice(2,10);
+const M=(c,n,q,e)=>({id:uid(),cat:c,name:n,qty:q,est:e});
+const defMonth=()=>[
+ M(0,'رز بسمتي','10 كغ',95),M(0,'سكر','5 كغ',25),M(0,'طحين','5 كغ',22),M(0,'زيت طبخ','3 لتر',45),M(0,'معكرونة','8 أكياس',32),M(0,'عدس وبقوليات','3 أكياس',35),M(0,'صلصة ومعجون طماطم','6 علب',25),M(0,'معلبات: فول، حمص، تونة','12 علبة',90),M(0,'بهارات وملح','حسب الحاجة',45),M(0,'شاي','علبة كبيرة',40),M(0,'قهوة','2 كيس',70),M(0,'تمر','3 كغ',60),M(0,'عسل أو مربى','2',40),
+ M(1,'دجاج مجمد','10 حبات',170),M(1,'لحم','4 كغ',280),M(1,'لحم مفروم','2 كغ',90),M(1,'سمك','2 كغ',100),M(1,'خضار مجمدة','4 أكياس',45),
+ M(2,'مياه','6 كراتين',70),M(2,'عصائر','12 حبة',60),M(2,'بسكويت ووجبات خفيفة','بحد أقصى',80),
+ M(3,'منظف غسيل','3 لتر',55),M(3,'منعم ملابس','1',25),M(3,'سائل صحون','2',20),M(3,'منظف أرضيات','2',25),M(3,'كلور','1',15),M(3,'منظف حمامات','2',20),M(3,'أكياس قمامة','2 لفة',25),M(3,'مناديل','12 علبة',60),M(3,'ورق حمام','كرتون',45),M(3,'ورق مطبخ','6 لفات',25),
+ M(4,'شامبو','2',35),M(4,'صابون وسائل يدين','4',30),M(4,'معجون أسنان','2',20)];
+const W=(n,q,e)=>({id:uid(),name:n,qty:q,est:e});
+const defWeek=()=>[W('خبز','4 أكياس',25),W('لبن','2 لتر',20),W('حليب','4 لتر',30),W('بيض','30 حبة',28),W('جبنة','2',25),W('لبنة','1',20),W('زبادي','6',20),W('خضار طازجة','حسب الأسبوع',90),W('فواكه','حسب الأسبوع',80)];
+const defaults=()=>({v:1,budget:5000,monthly:2600,weekly:500,shopDay:4,monthItems:defMonth(),monthChecks:{k:'',ids:[]},weekItems:defWeek(),weekChecks:{k:'',ids:[]},wait:[],pending:[],rest:2500,coffee:500,baseline:15000,wish:[],wishSaved:0});
+
+let S=defaults(),orders=[],db=null,planPath='',ordPath='',dbReady=false,offline=false,readyDone;
+const readyP=new Promise(r=>readyDone=r);setTimeout(()=>readyDone(false),15000);
+const LS='mushtarayat-v1';
+try{const c=JSON.parse(localStorage.getItem(LS)||'null');if(c?.S)S={...defaults(),...c.S};if(Array.isArray(c?.orders))orders=c.orders}catch(e){}
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(+n||0).toLocaleString('en-US',{maximumFractionDigits:2});
+const pad=n=>String(n).padStart(2,'0');
+const now=()=>new Date(),d0=now;
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const mKey=()=>dstr(now()).slice(0,7);
+const weekOf=day=>day<=7?1:day<=14?2:day<=21?3:4;
+const curWeek=()=>weekOf(now().getDate());
+const wKey=()=>mKey()+'-w'+curWeek();
+const reserve=()=>Math.max(0,S.budget-S.monthly-4*S.weekly);
+
+function calc(){
+  const mo=orders.filter(o=>o.month===mKey());
+  const r={mo,home:[],dine:[],onl:[],month:0,week:[0,0,0,0,0],res:0,total:0,rest:0,coffee:0,online:0,restW:[0,0,0,0,0],coffeeW:[0,0,0,0,0]};
+  for(const o of mo){
+    if(o.bucket==='rest'){r.rest+=o.amount;r.restW[o.week]+=o.amount;r.dine.push(o)}
+    else if(o.bucket==='coffee'){r.coffee+=o.amount;r.coffeeW[o.week]+=o.amount;r.dine.push(o)}
+    else if(o.bucket==='online'){r.online+=o.amount;r.onl.push(o)}
+    else{r.home.push(o);r.total+=o.amount;if(o.bucket==='month')r.month+=o.amount;else if(o.bucket==='week')r.week[o.week]+=o.amount;else r.res+=o.amount}
+  }
+  r.resUsed=r.res+Math.max(0,r.month-S.monthly)+r.week.reduce((a,w)=>a+Math.max(0,w-S.weekly),0);
+  r.remain=S.budget-r.total;
+  return r;
+}
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+
+/* persistence */
+let saveT,chain=Promise.resolve();
+function persistLocal(){try{localStorage.setItem(LS,JSON.stringify({S,orders}))}catch(e){}}
+function save(){persistLocal();if(!dbReady)return;clearTimeout(saveT);saveT=setTimeout(()=>{const data=JSON.parse(JSON.stringify(S));chain=chain.then(()=>db.doc(planPath).set(data)).catch(()=>toast('تعذّر الحفظ، حاول مرة أخرى'))},500)}
+async function addOrder(o){if(orders.some(x=>x.id===o.id))return;orders.push(o);persistLocal();render();await readyP;if(dbReady){try{await db.doc(ordPath+'/'+o.id).set(o)}catch(e){toast('تعذّر حفظ الطلب في السحابة')}}}
+async function delOrder(id){orders=orders.filter(o=>o.id!==id);persistLocal();render();if(dbReady){try{await db.doc(ordPath+'/'+id).delete()}catch(e){}}}
+
+/* checks reset on new month/week */
+function checks(kind){const c=kind==='m'?S.monthChecks:S.weekChecks,k=kind==='m'?mKey():wKey();if(c.k!==k){c.k=k;c.ids=[]}return c}
+
+/* render */
+function bar(label,used,cap){const p=cap>0?Math.min(100,used/cap*100):(used>0?100:0);return `<div class="bar"><label><span>${label}</span><b>${fmt(used)} / ${fmt(cap)}</b></label><div class="track"><div class="fill ${used>cap?'over':''}" style="width:${p}%"></div></div></div>`}
+
+function render(){
+  const r=calc(),d=now(),w=curWeek(),isShop=d.getDay()===S.shopDay;
+  $('today').textContent=DAYS[d.getDay()]+' · الأسبوع '+w+' من الشهر'+(isShop?' · اليوم يوم التسوق':'');
+  const rm=$('remain');rm.innerHTML=(r.remain<0?'−':'')+fmt(Math.abs(r.remain))+' <span>ر.س من '+fmt(S.budget)+'</span>';rm.classList.toggle('over',r.remain<0);
+  $('remainSub').innerHTML=r.remain<0?'تجاوزت الميزانية بـ <b>'+fmt(-r.remain)+'</b> ريال':'صرفت <b>'+fmt(r.total)+'</b> ريال في <b>'+r.home.length+'</b> طلب هذا الشهر';
+  $('bars').innerHTML=bar('مشتريات بداية الشهر',r.month,S.monthly)+bar('طلب هذا الأسبوع ('+w+')',r.week[w],S.weekly)+bar('الاحتياطي المستخدم',r.resUsed,reserve())+bar('المطاعم (منفصلة)',r.rest,S.rest)+bar('القهوة (منفصلة)',r.coffee,S.coffee);
+  document.querySelectorAll('.dayName').forEach(e=>e.textContent=DAYS[S.shopDay]);
+
+  /* home */
+  const res=reserve();
+  $('bTotal').textContent=fmt(S.budget);
+  const parts=[['مشتريات الشهر',S.monthly,'#0a2540'],...[1,2,3,4].map(i=>['أسبوع '+i,S.weekly,i%2?'#3d7fb0':'#2b6a99']),['احتياطي',res,'#ff5c8a']];
+  $('split').innerHTML=parts.map(([n,v,c])=>`<div style="width:${S.budget?v/S.budget*100:0}%;background:${c}" title="${n}">${v/S.budget>.09?fmt(v):''}</div>`).join('');
+  $('legend').innerHTML=`<span>بداية الشهر <b>${fmt(S.monthly)}</b></span><span>كل أسبوع <b>${fmt(S.weekly)}</b> × 4</span><span>احتياطي <b>${fmt(res)}</b></span>`;
+  $('steps').innerHTML=[
+    ['أول الشهر: طلب واحد كبير','من قائمة "مشتريات الشهر" فقط. السقف '+fmt(S.monthly)+' ريال.'],
+    ['كل '+DAYS[S.shopDay]+': طلب الأسبوع','خبز ولبن وحليب وبيض وجبنة ولبنة وخضار، مع ما في قائمة الانتظار. السقف '+fmt(S.weekly)+' ريال.'],
+    ['بين الأيام: لا طلبات','تذكرت شيئاً؟ قائمة الانتظار.'],
+    ['شيء ضروري جداً خلص؟','سجّله كطلب طارئ من الاحتياطي ('+fmt(res)+' ريال للشهر كله).']
+  ].map((s,i)=>`<li><div class="n">${'١٢٣٤'[i]}</div><div><b>${s[0]}</b><span>${s[1]}</span></div></li>`).join('');
+  const n=r.home.length;
+  $('orderGoal').textContent=`عدد طلباتك هذا الشهر: ${n} من 6 كحد أقصى`+(n>6?' (تجاوزت الهدف)':'');
+  $('orderGoal').className='note '+(n>6?'warn':'ok');
+  const dd=(S.shopDay-d.getDay()+7)%7;
+  $('nextDay').textContent=dd===0?'اليوم يوم التسوق الأسبوعي. راجع قائمة الأسبوع وقائمة الانتظار ثم اطلب مرة واحدة.':`يوم التسوق القادم: ${DAYS[S.shopDay]}، بعد ${dd===1?'يوم واحد':dd===2?'يومين':dd+' أيام'}. لا تطلب قبلها.`;
+  $('nextDay').className='note '+(dd===0?'ok':'warn');
+
+  /* month list */
+  const mc=checks('m'),mEst=S.monthItems.reduce((a,i)=>a+(+i.est||0),0);
+  $('mEst').textContent=fmt(mEst)+' / '+fmt(S.monthly);
+  $('mEstFill').style.width=Math.min(100,S.monthly?mEst/S.monthly*100:0)+'%';
+  $('mEstFill').style.background=mEst>S.monthly?'var(--pink)':'var(--sea)';
+  $('mEstNote').innerHTML=mEst>S.monthly?`<div class="note warn">القائمة أغلى من ميزانيتها بـ ${fmt(mEst-S.monthly)} ريال. احذف أصنافاً أو قلّل الكميات قبل ما تطلب.</div>`:`<div class="note ok">القائمة ضمن الميزانية، وباقي لك ${fmt(S.monthly-mEst)} ريال هامش لفروق الأسعار.</div>`;
+  $('mList').innerHTML=CATS.map((c,ci)=>{const its=S.monthItems.filter(i=>i.cat==ci);if(!its.length)return'';const sum=its.reduce((a,i)=>a+(+i.est||0),0);return `<div class="cat">${c} · ${fmt(sum)} ر.س</div>`+its.map(i=>row('m',i,mc.ids.includes(i.id))).join('')}).join('');
+  $('mCat').innerHTML=CATS.map((c,i)=>`<option value="${i}">${c}</option>`).join('');
+
+  /* week list */
+  const wc=checks('w'),wEst=S.weekItems.reduce((a,i)=>a+(+i.est||0),0);
+  $('wNo').textContent='('+w+')';$('wDay').textContent=DAYS[S.shopDay];
+  $('wEst').textContent=fmt(wEst)+' / '+fmt(S.weekly);
+  $('wEstFill').style.width=Math.min(100,S.weekly?wEst/S.weekly*100:0)+'%';
+  $('wEstFill').style.background=wEst>S.weekly?'var(--pink)':'var(--sea)';
+  $('wWaitNote').innerHTML=S.wait.length?`<div class="note warn">عندك ${S.wait.length} صنف في قائمة الانتظار: ${S.wait.map(x=>esc(x.name)).join('، ')}. أضفها لطلب هذا الأسبوع إذا ما زلت تحتاجها.</div>`:'';
+  $('wList').innerHTML=S.weekItems.map(i=>row('w',i,wc.ids.includes(i.id))).join('')||'<div class="empty">لا توجد أصناف</div>';
+
+  /* wait */
+  $('qList').innerHTML=S.wait.length?S.wait.map(x=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto auto"><span class="nm">${esc(x.name)}</span><span class="q">${esc(x.date||'')}</span><button class="x" data-del-q="${esc(x.id)}" aria-label="حذف">×</button></div>`).join(''):'<div class="empty">القائمة فاضية. ممتاز!</div>';
+  const tq=document.querySelector('[data-t=wait]');tq.innerHTML='قائمة الانتظار'+(S.wait.length?`<i>${S.wait.length}</i>`:'');
+
+  /* dine */
+  const dset=(k,used,cap,wk)=>{$('d'+k).textContent=fmt(used)+' / '+fmt(cap);const f=$('d'+k+'Fill');f.style.width=Math.min(100,cap?used/cap*100:0)+'%';f.style.background=used>cap?'var(--pink)':'var(--sea)';const wc=cap/4;$('d'+k+'Week').innerHTML=`<div class="note ${wk>wc?'warn':'ok'}">هذا الأسبوع: ${fmt(wk)} من ${fmt(wc)} ريال${wk>wc?'. تعدّيت السقف، باقي الأسبوع من البيت.':'. باقي لك '+fmt(wc-wk)+' ريال.'}</div>`};
+  dset('Rest',r.rest,S.rest,r.restW[w]);dset('Coffee',r.coffee,S.coffee,r.coffeeW[w]);
+  const ordRows=a=>a.length?`<table class="stack"><thead><tr><th>التاريخ</th><th>المبلغ</th><th>المكان</th><th>ملاحظة</th></tr></thead><tbody>${[...a].sort((x,y)=>y.date.localeCompare(x.date)||y.at-x.at).map(o=>`<tr><td>${esc(o.date)}</td><td class="n">${fmt(o.amount)} ر.س</td><td>${esc(o.store)}</td><td>${esc(o.note||'')}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">ما فيه شي مسجّل هذا الشهر.</div>';
+  $('dList').innerHTML=ordRows(r.dine);
+
+  /* online */
+  const byMonth=k=>{const t={};for(const o of orders){if(!t[o.month])t[o.month]={home:0,rest:0,coffee:0,online:0};const g=['rest','coffee','online'].includes(o.bucket)?o.bucket:'home';t[o.month][g]+=o.amount}return t};
+  const BM=byMonth(),mk=mKey(),prevKey=(()=>{const d=new Date(d0().getFullYear(),d0().getMonth()-1,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)})();
+  $('oStats').innerHTML=[['هذا الشهر',fmt(r.online)+' ر.س'],['عدد المشتريات',r.onl.length],['الشهر الماضي',fmt(BM[prevKey]?.online||0)+' ر.س'],['وفّرت بقاعدة 48 ساعة',fmt(S.wishSaved||0)+' ر.س']].map(([a,b])=>`<div class="stat"><small>${a}</small><b>${b}</b></div>`).join('');
+  $('oList').innerHTML=ordRows(r.onl);
+  $('wishList').innerHTML=(S.wish||[]).length?S.wish.map(x=>{const h=Math.max(0,48-(Date.now()-x.at)/36e5),ready=h<=0;return `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><span class="nm">${esc(x.name)}${x.price?' · <b>'+fmt(x.price)+' ر.س</b>':''}<br><span class="q">${ready?'جاهز. لسا تبيه؟':'باقي '+Math.ceil(h)+' ساعة'}</span></span><span class="tools" style="margin:0">${ready?`<button class="btn" data-wish-buy="${esc(x.id)}">اشتريته</button>`:''}<button class="btn ghost" data-wish-drop="${esc(x.id)}">ما أحتاجه</button></span></div>`}).join(''):'<div class="empty">ما فيه رغبات حالياً.</div>';
+
+  /* savings */
+  const all=r.total+r.rest+r.coffee+r.online,plan=S.budget;
+  $('svStats').innerHTML=[['مصروف البيت هذا الشهر',fmt(r.total)+' ر.س',r.total>S.budget],['كان يوصل قبل',fmt(S.baseline)+' ر.س',false],['توفيرك لو التزمت بالخطة',fmt(Math.max(0,S.baseline-Math.max(plan,r.total)))+' ر.س',false],['كل الأقسام هذا الشهر',fmt(all)+' ر.س',false]].map(([a,b,o])=>`<div class="stat"><small>${a}</small><b class="${o?'over':''}">${b}</b></div>`).join('');
+  const months=Object.keys(BM).sort().slice(-6),mx=Math.max(1,...months.map(k=>Object.values(BM[k]).reduce((a,b)=>a+b,0)));
+  const MC={home:'#0a2540',rest:'#3d7fb0',coffee:'#8fd3ff',online:'#ff5c8a'};
+  $('svHist').innerHTML=months.length?months.map(k=>{const v=BM[k],t=Object.values(v).reduce((a,b)=>a+b,0);return `<div class="hist"><span>${k}</span><div class="stk" style="width:${t/mx*100}%">${Object.entries(v).map(([g,x])=>`<div style="width:${t?x/t*100:0}%;background:${MC[g]}" title="${g}"></div>`).join('')}</div><b>${fmt(t)}</b></div>`}).join(''):'<div class="empty">بيظهر هنا تاريخ كل شهر بعد ما تبدأ تسجّل.</div>';
+
+  /* pending auto transactions */
+  $('pendBox').innerHTML=(S.pending||[]).length?`<div class="card" style="border-color:var(--pink)"><b>عمليات من البطاقة تحتاج قرارك</b><p class="lead" style="margin:4px 0 8px">ما عرفت أصنّف هذي العمليات (مثل أمازون ونون، لأنها ممكن تكون أغراض بيت أو ملابس). وين تنحسب؟</p>${S.pending.map(x=>`<div class="row" style="grid-template-columns:minmax(0,1fr);gap:6px"><span class="nm">${esc(x.merchant||'متجر غير معروف')} · <b>${fmt(x.amount)} ر.س</b> <span class="q">${esc(x.date)}</span></span><span class="tools" style="margin:0">${[['home','البيت'],['rest','مطاعم'],['coffee','قهوة'],['online','أونلاين'],['no','تجاهل']].map(([k,v])=>`<button class="btn ${k==='no'?'ghost':''}" data-pend="${esc(x.id)}" data-to="${k}">${v}</button>`).join('')}</span></div>`).join('')}</div>`:'';
+  $('tips').innerHTML=TIPS.map((t,i)=>`<li><div class="n">${i+1}</div><div><b>${t[0]}</b><span>${t[1]}</span></div></li>`).join('');
+  /* log */
+  $('logStats').innerHTML=[['مصروف البيت',fmt(r.total),r.total>S.budget],['المتبقي',fmt(r.remain),r.remain<0],['طلبات البيت',n,n>6],['مطاعم وقهوة',fmt(r.rest+r.coffee),r.rest+r.coffee>S.rest+S.coffee],['أونلاين',fmt(r.online),false]].map(([a,b,o])=>`<div class="stat"><small>${a}</small><b class="${o?'over':''}">${b}</b></div>`).join('');
+  const BN={month:'شهري',week:'أسبوعي',reserve:'طارئ',rest:'مطاعم',coffee:'قهوة',online:'أونلاين'};
+  const list=[...r.mo].sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
+  $('logTable').innerHTML=list.length?`<table class="stack"><thead><tr><th>التاريخ</th><th>المبلغ</th><th>المتجر</th><th>النوع</th><th>ملاحظة</th><th></th></tr></thead><tbody>${list.map(o=>`<tr><td>${esc(o.date)}</td><td class="n">${fmt(o.amount)} ر.س</td><td>${esc(o.store)}</td><td><select class="bk" data-bucket="${esc(o.id)}" aria-label="نوع الطلب">${Object.entries(BN).map(([k,v])=>`<option value="${k}" ${o.bucket===k?'selected':''}>${v}${k==='week'?' '+esc(o.week):''}</option>`).join('')}</select>${o.auto?' <span class="tag">تلقائي</span>':''}</td><td>${esc(o.note||'')}</td><td><button class="x" data-del-o="${esc(o.id)}" aria-label="حذف">×</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">لم تسجّل أي طلب هذا الشهر بعد.</div>';
+
+  /* setup */
+  if(document.activeElement?.closest?.('#s-setup')==null){$('setBudget').value=S.budget;$('setRest').value=S.rest;$('setCoffee').value=S.coffee;$('setBase').value=S.baseline;$('setMonthly').value=S.monthly;$('setWeekly').value=S.weekly;$('setDay').innerHTML=DAYS.map((x,i)=>`<option value="${i}" ${i==S.shopDay?'selected':''}>${x}</option>`).join('');setNote()}
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===view()));
+}
+function row(k,i,done){return `<div class="row ${done?'done':''}"><input type="checkbox" data-chk="${k}" data-id="${esc(i.id)}" ${done?'checked':''} aria-label="تم شراء ${esc(i.name)}"><span class="nm">${esc(i.name)}</span><span class="q">${esc(i.qty||'')}</span><input class="pr" type="number" min="0" inputmode="decimal" value="${esc(i.est)}" data-pr="${k}" data-id="${esc(i.id)}" aria-label="سعر ${esc(i.name)}"><button class="x" data-del="${k}" data-id="${esc(i.id)}" aria-label="حذف ${esc(i.name)}">×</button></div>`}
+function setNote(){const b=+$('setBudget').value||0,m=+$('setMonthly').value||0,w=+$('setWeekly').value||0,r=b-m-4*w;$('setNote').innerHTML=r<0?`<div class="note warn">التوزيع أكبر من الميزانية بـ ${fmt(-r)} ريال. قلّل مشتريات الشهر أو الأسبوع.</div>`:`<div class="note ok">الاحتياطي الشهري: ${fmt(r)} ريال.</div>`}
+
+/* views */
+const view=()=>{const h=location.hash.slice(1);return['home','month','week','wait','dine','online','save','log','setup'].includes(h)?h:'home'};
+function show(){const v=view();document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id==='s-'+v));render()}
+addEventListener('hashchange',show);
+
+/* list events */
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.chk){const c=checks(t.dataset.chk);c.ids=t.checked?[...new Set([...c.ids,t.dataset.id])]:c.ids.filter(x=>x!==t.dataset.id);save();render()}
+  if(t.dataset.bucket){const o=orders.find(x=>x.id===t.dataset.bucket);if(o){o.bucket=t.value;persistLocal();render();readyP.then(()=>{if(dbReady)db.doc(ordPath+'/'+o.id).set(o).catch(()=>{})})}}
+  if(t.dataset.pr){const arr=t.dataset.pr==='m'?S.monthItems:S.weekItems,it=arr.find(x=>x.id===t.dataset.id);if(it){it.est=Math.max(0,+t.value||0);save();render()}}
+});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.del){const k=t.dataset.del==='m'?'monthItems':'weekItems';S[k]=S[k].filter(x=>x.id!==t.dataset.id);save();render()}
+  if(t.dataset.quick){openOrder(t.dataset.quick,t.dataset.note)}
+  if(t.dataset.pend){const x=S.pending.find(y=>y.id===t.dataset.pend),to=t.dataset.to;S.pending=S.pending.filter(y=>y.id!==t.dataset.pend);save();if(x&&to!=='no')addOrder(mkAuto(x,to));render()}
+  if(t.dataset.wishBuy){const x=S.wish.find(y=>y.id===t.dataset.wishBuy);S.wish=S.wish.filter(y=>y.id!==t.dataset.wishBuy);save();render();if(x)openOrder('online',x.name,x.price||'')}
+  if(t.dataset.wishDrop){const x=S.wish.find(y=>y.id===t.dataset.wishDrop);S.wish=S.wish.filter(y=>y.id!==t.dataset.wishDrop);if(x&&x.price)S.wishSaved=(S.wishSaved||0)+(+x.price||0);save();render();if(x&&x.price)toast('ممتاز! وفّرت '+fmt(x.price)+' ريال')}
+  if(t.dataset.delQ){S.wait=S.wait.filter(x=>x.id!==t.dataset.delQ);save();render()}
+  if(t.dataset.delO){if(t.dataset.sure){delOrder(t.dataset.delO)}else{t.dataset.sure=1;t.textContent='تأكيد؟';t.style.width='auto';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='×';t.style.width=''}},3000)}}
+});
+$('mAdd').addEventListener('submit',e=>{e.preventDefault();S.monthItems.push(M(+$('mCat').value,$('mName').value.trim(),$('mQty').value.trim(),+$('mPrice').value||0));e.target.reset();save();render();$('mName').focus()});
+$('wAdd').addEventListener('submit',e=>{e.preventDefault();S.weekItems.push(W($('wName').value.trim(),$('wQty').value.trim(),+$('wPrice').value||0));e.target.reset();save();render();$('wName').focus()});
+const addWait=name=>{if(!name)return;S.wait.push({id:uid(),name,date:dstr(now())});save();render();toast('أُضيف لقائمة الانتظار، تشتريه يوم '+DAYS[S.shopDay])};
+$('wishAdd').addEventListener('submit',e=>{e.preventDefault();S.wish=[...(S.wish||[]),{id:uid(),name:$('wishName').value.trim(),price:+$('wishPrice').value||0,at:Date.now()}];e.target.reset();save();render();toast('ارجع لها بعد يومين')});
+$('qAdd').addEventListener('submit',e=>{e.preventDefault();addWait($('qName').value.trim());e.target.reset()});
+async function copy(text,btn){try{await navigator.clipboard.writeText(text);toast('تم النسخ، الصقها في ملاحظاتك أو ابحث بها في التطبيق')}catch(e){toast('تعذّر النسخ من هذا المتصفح')}}
+$('mCopy').addEventListener('click',()=>{const c=checks('m');copy(S.monthItems.filter(i=>!c.ids.includes(i.id)).map(i=>'- '+i.name+(i.qty?' ('+i.qty+')':'')).join('\n'))});
+$('wCopy').addEventListener('click',()=>{const c=checks('w');copy([...S.weekItems.filter(i=>!c.ids.includes(i.id)).map(i=>'- '+i.name+(i.qty?' ('+i.qty+')':'')),...S.wait.map(x=>'- '+x.name)].join('\n'))});
+$('mReset').addEventListener('click',()=>{checks('m').ids=[];save();render()});
+['setBudget','setMonthly','setWeekly'].forEach(i=>$(i).addEventListener('input',setNote));
+$('setSave').addEventListener('click',()=>{const b=+$('setBudget').value||0,m=+$('setMonthly').value||0,w=+$('setWeekly').value||0;if(b-m-4*w<0){toast('التوزيع أكبر من الميزانية');return}S.budget=b;S.monthly=m;S.weekly=w;S.rest=Math.max(0,+$('setRest').value||0);S.coffee=Math.max(0,+$('setCoffee').value||0);S.baseline=Math.max(0,+$('setBase').value||0);S.shopDay=+$('setDay').value;save();$('setSave').blur();render();toast('تم حفظ الإعدادات')});
+$('setDefaults').addEventListener('click',e=>{const t=e.currentTarget;if(!t.dataset.sure){t.dataset.sure=1;t.textContent='اضغط مرة ثانية للتأكيد';setTimeout(()=>{delete t.dataset.sure;t.textContent='إرجاع القوائم الافتراضية'},3000);return}const d=defaults();S.monthItems=d.monthItems;S.weekItems=d.weekItems;save();render();toast('تم إرجاع القوائم')});
+
+/* order dialog */
+const dO=$('dOrder');
+function openOrder(bucket,note,amount){const r=calc(),w=curWeek();$('fOrder').reset();$('oDate').value=dstr(now());$('oBucket').value=bucket||((w===1&&r.month===0)?'month':'week');if(note)$('oNote').value=note;if(amount)$('oAmount').value=amount;orderWarn();dO.showModal();$('oAmount').focus()}
+$('btnOrder').addEventListener('click',()=>openOrder());
+['oAmount','oBucket','oDate'].forEach(i=>$(i).addEventListener('input',orderWarn));
+function orderWarn(){
+  const a=+$('oAmount').value||0,b=$('oBucket').value,dt=new Date(($('oDate').value||dstr(now()))+'T12:00'),r=calc(),w=weekOf(dt.getDate()),msgs=[];
+  let hard=false;const isShop=dt.getDay()===S.shopDay;
+  if(b==='week'&&!isShop)msgs.push(`اليوم مو يوم التسوق (يومك ${DAYS[S.shopDay]}). إذا مو ضروري، أضفه لقائمة الانتظار.`);
+  if(b==='month'&&w>1)msgs.push('مشتريات الشهر مكانها الأسبوع الأول. إذا نسيت شيئاً من القائمة فهو يُخصم من نفس بندها.');
+  if(a>0){
+    if(b==='month'&&r.month+a>S.monthly)msgs.push(`سيتجاوز بند الشهر بـ ${fmt(r.month+a-S.monthly)} ريال، والفرق يُخصم من الاحتياطي.`);
+    if(b==='week'&&r.week[w]+a>S.weekly)msgs.push(`سيتجاوز ميزانية الأسبوع بـ ${fmt(r.week[w]+a-S.weekly)} ريال، والفرق يُخصم من الاحتياطي.`);
+    if(b==='reserve'&&r.resUsed+a>reserve())msgs.push('الاحتياطي لا يكفي لهذا المبلغ.');
+    if(b==='rest'&&r.rest+a>S.rest)msgs.push(`سيتجاوز ميزانية المطاعم الشهرية بـ ${fmt(r.rest+a-S.rest)} ريال.`);
+    else if(b==='rest'&&r.restW[w]+a>S.rest/4)msgs.push(`سيتجاوز سقف المطاعم لهذا الأسبوع (${fmt(S.rest/4)}). الطلعة الجاية خلّها في البيت.`);
+    if(b==='coffee'&&r.coffee+a>S.coffee)msgs.push(`سيتجاوز ميزانية القهوة الشهرية بـ ${fmt(r.coffee+a-S.coffee)} ريال.`);
+    else if(b==='coffee'&&r.coffeeW[w]+a>S.coffee/4)msgs.push(`سيتجاوز سقف القهوة لهذا الأسبوع (${fmt(S.coffee/4)}).`);
+    if(['month','week','reserve'].includes(b)&&r.total+a>S.budget){msgs.push(`هذا الطلب يخلّيك تتجاوز ميزانية الشهر (${fmt(S.budget)}) بـ ${fmt(r.total+a-S.budget)} ريال.`);hard=true}
+  }
+  if(b==='online')msgs.push('قبل ما تسجّله: هل كان في قائمة الرغبات يومين؟ إذا لا، جرّب قاعدة الـ 48 ساعة المرة الجاية.');
+  $('oWarn').innerHTML=msgs.map(m=>`<div class="note warn">${m}</div>`).join('');
+  $('oToWait').hidden=!(b==='week'&&!isShop)&&b!=='reserve';
+  $('oConfirmWrap').hidden=!hard;if(!hard)$('oConfirm').checked=false;
+  return hard;
+}
+$('fOrder').addEventListener('submit',e=>{
+  if(e.submitter?.value!=='save')return;
+  e.preventDefault();
+  const a=+$('oAmount').value;if(!(a>0))return;
+  if(orderWarn()&&!$('oConfirm').checked){toast('أكّد التجاوز أولاً أو أضفه للانتظار');return}
+  const ds=$('oDate').value||dstr(now()),dt=new Date(ds+'T12:00');
+  addOrder({id:uid(),date:ds,month:ds.slice(0,7),week:weekOf(dt.getDate()),amount:Math.round(a*100)/100,store:$('oStore').value,bucket:$('oBucket').value,note:$('oNote').value.trim(),at:Date.now()});
+  dO.close();toast('تم تسجيل الطلب');
+});
+$('oToWait').addEventListener('click',()=>{dO.close();$('dwName').value=$('oNote').value;$('dWait').showModal();$('dwName').focus()});
+$('btnWait').addEventListener('click',()=>{$('fWait').reset();$('dWait').showModal();$('dwName').focus()});
+$('fWait').addEventListener('submit',e=>{if(e.submitter?.value!=='save')return;e.preventDefault();addWait($('dwName').value.trim());$('dWait').close()});
+
+/* automatic intake: #add-<halalas>-<merchant>-<stamp> */
+const GROC=[[/ninja|نينجا/i,'نينجا'],[/nana|نعناع/i,'نعناع'],[/panda|بنده/i,'بنده'],[/farm|المزرعة/i,'المزرعة'],[/carrefour|كارفور/i,'كارفور'],[/lulu|لولو/i,'لولو'],[/othaim|العثيم/i,'العثيم'],[/danube|الدانوب/i,'الدانوب'],[/tamimi|التميمي/i,'التميمي'],[/bindawood|بن ?داود/i,'بن داود']];
+const COFFEE=/starbucks|dunkin|timhortons|tim ?hortons|barns|halfmillion|drcafe|arabica|caribou|overdose|kyan|elixir|brew|coffee|cafe|كوفي|قهوة|كافيه/i;
+const REST=/hungerstation|jahez|toyou|mrsool|keeta|careem|talabat|chefz|mcdonald|kfc|albaik|baik|burger|pizza|shawarma|kudu|herfy|maestro|domino|hardee|restaurant|grill|kitchen|bistro|مطعم|مطاعم/i;
+const ONLINE=/shein|namshi|niceone|trendyol|aliexpress|temu|ounass|centrepoint|zara|sivvi|6thstreet|jarir|extra|ikea|homecentre/i;
+const ASK=/amazon|noon|امازون|أمازون|نون/i;
+const digits=t=>String(t).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+function mkAuto(x,to){const dt=new Date(x.date+'T12:00'),day=dt.getDate();return{id:x.id,date:x.date,month:x.date.slice(0,7),week:weekOf(day),amount:x.amount,store:x.store||x.merchant||'أخرى',bucket:(to&&to!=='home')?to:((day<=7&&x.amount>=300)?'month':'week'),note:'من Apple Pay'+(x.merchant?' · '+x.merchant:''),at:Date.now(),auto:1}}
+function intake(){
+  let h=digits(decodeURIComponent(location.hash.slice(1)));
+  const m=h.match(/^add-([0-9]+)(?:-([^-]*))?(?:-([0-9]+))?/i);if(!m)return;
+  history.replaceState(null,'','#home');show();
+  const amount=Math.round(+m[1])/100;if(!(amount>0))return;
+  const merchant=(m[2]||'').trim(),stamp=m[3]||String(Date.now()),id='auto-'+stamp+'-'+m[1];
+  if(orders.some(o=>o.id===id)||(S.pending||[]).some(p=>p.id===id))return;
+  const g=ASK.test(merchant)?null:GROC.find(([r])=>r.test(merchant)),x={id,amount,merchant,date:dstr(now()),store:g?.[1]};
+  const to=ASK.test(merchant)?null:g?'home':COFFEE.test(merchant)?'coffee':REST.test(merchant)?'rest':ONLINE.test(merchant)?'online':null;
+  const LBL={home:'البيت',coffee:'القهوة',rest:'المطاعم',online:'أونلاين'};
+  if(to){addOrder(mkAuto(x,to));toast('سُجّل تلقائياً في '+LBL[to]+': '+fmt(amount)+' ر.س')}
+  else{S.pending=[...(S.pending||[]),x];save();render();toast('عملية من '+(merchant||'متجر غير معروف')+' تحتاج قرارك')}
+}
+addEventListener('hashchange',()=>readyP.then(intake));
+$('autoCopy').addEventListener('click',()=>copy($('autoUrl').value));
+$('autoUrl').value=(/github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://claude.ai/artifact/Rp7CaXAV3FqPJJeryVrs8m')+'#add-';
+readyP.then(ok=>{$('storeNote').textContent=ok?'بياناتك محفوظة في حسابك على Claude.':'بياناتك محفوظة في هذا الجهاز فقط. كل جوال له بياناته.'});
+
+show();
+setInterval(render,60000);
+readyP.then(intake);
+
+/* cloud save */
+(async()=>{
+  try{
+    const [d,u]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);
+    if(!d||!u)return readyDone(false);
+    const id=await u.id();if(!id)return readyDone(false);
+    db=d;planPath='data/users/'+id+'/plan';ordPath='data/users/'+id+'/lists/orders';
+    const snap=await Promise.race([db.doc(planPath).get(),new Promise((_,j)=>setTimeout(()=>j('t'),10000))]);
+    if(snap.exists){S={...defaults(),...snap.data()};dbReady=true}
+    else if(!snap.metadata?.fromCache){dbReady=true}
+    db.collection(ordPath).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;orders=s.docs.map(x=>x.data());persistLocal();render()},()=>{});
+    persistLocal();render();readyDone(dbReady);
+  }catch(e){readyDone(false)}
+})();
+}
+</script>
+</body>
+</html>
