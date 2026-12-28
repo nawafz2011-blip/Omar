@@ -76,6 +76,8 @@ h2{font-size:24px;margin:0 0 4px;line-height:1.2}
 .row .nm{font-size:16px}
 .row .q{color:var(--mut);font-size:14px}
 .row.done .nm{text-decoration:line-through;color:var(--mut)}
+.pm{display:block;font-size:13px;color:var(--mut);line-height:1.4;margin-top:2px}.pm s{opacity:.7}.pm .off{color:var(--warn);font-weight:700}.pm button{border:0;background:none;color:var(--ok);text-decoration:underline;padding:0;font-size:13px}
+.src{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin:-4px 0 10px}
 .row .pr{width:78px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;text-align:center}
 .x{border:0;background:none;color:var(--mut);font-size:22px;width:36px;height:36px;border-radius:8px}
 .x:hover{background:var(--soft);color:var(--warn)}
@@ -184,6 +186,7 @@ select.bk{min-height:36px;padding:4px 6px;font-size:14px;width:auto}
     <h2>مشتريات بداية الشهر</h2>
     <p class="lead">المواد الجافة والمجمدات والتنظيف، تُشترى مرة واحدة في أول أسبوع. الأسعار المكتوبة تقديرية، فعدّلها حسب أسعارك.</p>
     <div class="card">
+      <div class="src" id="mSrc"></div>
       <div class="estbar"><div>التكلفة التقديرية للقائمة</div><div class="v" id="mEst"></div></div>
       <div class="track" style="background:var(--soft)"><div class="fill" id="mEstFill" style="background:var(--sea)"></div></div>
       <div id="mEstNote"></div>
@@ -191,7 +194,7 @@ select.bk{min-height:36px;padding:4px 6px;font-size:14px;width:auto}
       <form class="add m" id="mAdd">
         <input type="text" id="mName" placeholder="اسم الصنف" required>
         <input type="text" id="mQty" placeholder="الكمية">
-        <input type="number" id="mPrice" placeholder="السعر" min="0" step="1" inputmode="decimal">
+        <input type="number" id="mPrice" placeholder="السعر (تلقائي)" min="0" step="1" inputmode="decimal">
         <select id="mCat"></select>
         <button class="btn">إضافة</button>
       </form>
@@ -206,6 +209,7 @@ select.bk{min-height:36px;padding:4px 6px;font-size:14px;width:auto}
     <h2>مشتريات الأسبوع <span id="wNo"></span></h2>
     <p class="lead">الأشياء الطازجة فقط، مرة في الأسبوع يوم <b id="wDay"></b>. العلامات تبدأ من جديد كل أسبوع تلقائياً.</p>
     <div class="card">
+      <div class="src" id="wSrc"></div>
       <div class="estbar"><div>التقدير مقابل ميزانية الأسبوع</div><div class="v" id="wEst"></div></div>
       <div class="track" style="background:var(--soft)"><div class="fill" id="wEstFill" style="background:var(--sea)"></div></div>
       <div id="wWaitNote"></div>
@@ -213,7 +217,7 @@ select.bk{min-height:36px;padding:4px 6px;font-size:14px;width:auto}
       <form class="add" id="wAdd">
         <input type="text" id="wName" placeholder="صنف أسبوعي ثابت" required>
         <input type="text" id="wQty" placeholder="الكمية">
-        <input type="number" id="wPrice" placeholder="السعر" min="0" step="1" inputmode="decimal">
+        <input type="number" id="wPrice" placeholder="السعر (تلقائي)" min="0" step="1" inputmode="decimal">
         <button class="btn">إضافة</button>
       </form>
       <div class="tools"><button class="btn ghost" id="wCopy">نسخ قائمة هذا الأسبوع</button></div>
@@ -462,6 +466,8 @@ function render(){
   $('mList').innerHTML=CATS.map((c,ci)=>{const its=S.monthItems.filter(i=>i.cat==ci);if(!its.length)return'';const sum=its.reduce((a,i)=>a+(+i.est||0),0);return `<div class="cat">${c} · ${fmt(sum)} ر.س</div>`+its.map(i=>row('m',i,mc.ids.includes(i.id))).join('')}).join('');
   $('mCat').innerHTML=CATS.map((c,i)=>`<option value="${i}">${c}</option>`).join('');
 
+  const srcTxt=PR?`<span>الأسعار من موقع بنده، آخر تحديث ${esc(new Date(PR.updated).toLocaleDateString('ar-SA-u-nu-latn',{day:'numeric',month:'long'}))}. اللي ما لقيته في بنده يبقى بسعر تقديري.</span><button class="btn ghost" data-price-refresh>تحديث الأسعار</button>`:'';
+  $('mSrc').innerHTML=srcTxt;$('wSrc').innerHTML=srcTxt;
   /* week list */
   const wc=checks('w'),wEst=S.weekItems.reduce((a,i)=>a+(+i.est||0),0);
   $('wNo').textContent='('+w+')';$('wDay').textContent=DAYS[S.shopDay];
@@ -508,7 +514,10 @@ function render(){
   if(document.activeElement?.closest?.('#s-setup')==null){$('setBudget').value=S.budget;$('setRest').value=S.rest;$('setCoffee').value=S.coffee;$('setBase').value=S.baseline;$('setMonthly').value=S.monthly;$('setWeekly').value=S.weekly;$('setDay').innerHTML=DAYS.map((x,i)=>`<option value="${i}" ${i==S.shopDay?'selected':''}>${x}</option>`).join('');setNote()}
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===view()));
 }
-function row(k,i,done){return `<div class="row ${done?'done':''}"><input type="checkbox" data-chk="${k}" data-id="${esc(i.id)}" ${done?'checked':''} aria-label="تم شراء ${esc(i.name)}"><span class="nm">${esc(i.name)}</span><span class="q">${esc(i.qty||'')}</span><input class="pr" type="number" min="0" inputmode="decimal" value="${esc(i.est)}" data-pr="${k}" data-id="${esc(i.id)}" aria-label="سعر ${esc(i.name)}"><button class="x" data-del="${k}" data-id="${esc(i.id)}" aria-label="حذف ${esc(i.name)}">×</button></div>`}
+function pmLine(k,i){const m=i.match;if(!m)return '';const disc=m.w&&m.w>m.p;
+  const base=`بنده: ${esc(m.n)} · ${fmt(m.p)}${disc?` <s>${fmt(m.w)}</s> <span class="off">عرض</span>`:''}${m.c>1?' × '+m.c:''}`;
+  return `<small class="pm">${i.pin?`سعرك اليدوي · ${base} <button data-unpin="${k}" data-id="${esc(i.id)}">استخدم سعر بنده</button>`:base}</small>`}
+function row(k,i,done){return `<div class="row ${done?'done':''}"><input type="checkbox" data-chk="${k}" data-id="${esc(i.id)}" ${done?'checked':''} aria-label="تم شراء ${esc(i.name)}"><span class="nm">${esc(i.name)}${pmLine(k,i)}</span><span class="q">${esc(i.qty||'')}</span><input class="pr" type="number" min="0" inputmode="decimal" value="${esc(i.est)}" data-pr="${k}" data-id="${esc(i.id)}" aria-label="سعر ${esc(i.name)}"><button class="x" data-del="${k}" data-id="${esc(i.id)}" aria-label="حذف ${esc(i.name)}">×</button></div>`}
 function setNote(){const b=+$('setBudget').value||0,m=+$('setMonthly').value||0,w=+$('setWeekly').value||0,r=b-m-4*w;$('setNote').innerHTML=r<0?`<div class="note warn">التوزيع أكبر من الميزانية بـ ${fmt(-r)} ريال. قلّل مشتريات الشهر أو الأسبوع.</div>`:`<div class="note ok">الاحتياطي الشهري: ${fmt(r)} ريال.</div>`}
 
 /* views */
@@ -521,11 +530,13 @@ document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.chk){const c=checks(t.dataset.chk);c.ids=t.checked?[...new Set([...c.ids,t.dataset.id])]:c.ids.filter(x=>x!==t.dataset.id);save();render()}
   if(t.dataset.bucket){const o=orders.find(x=>x.id===t.dataset.bucket);if(o){o.bucket=t.value;persistLocal();render();readyP.then(()=>{if(dbReady)db.doc(ordPath+'/'+o.id).set(o).catch(()=>{})})}}
-  if(t.dataset.pr){const arr=t.dataset.pr==='m'?S.monthItems:S.weekItems,it=arr.find(x=>x.id===t.dataset.id);if(it){it.est=Math.max(0,+t.value||0);save();render()}}
+  if(t.dataset.pr){const arr=t.dataset.pr==='m'?S.monthItems:S.weekItems,it=arr.find(x=>x.id===t.dataset.id);if(it){it.est=Math.max(0,+t.value||0);it.pin=true;save();render()}}
 });
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.del){const k=t.dataset.del==='m'?'monthItems':'weekItems';S[k]=S[k].filter(x=>x.id!==t.dataset.id);save();render()}
+  if(t.dataset.unpin){const arr=t.dataset.unpin==='m'?S.monthItems:S.weekItems,it=arr.find(x=>x.id===t.dataset.id);if(it){it.pin=false;applyPrices();render()}}
+  if(t.dataset.priceRefresh!==undefined){loadPrices(true)}
   if(t.dataset.quick){openOrder(t.dataset.quick,t.dataset.note)}
   if(t.dataset.pend){const x=S.pending.find(y=>y.id===t.dataset.pend),to=t.dataset.to;S.pending=S.pending.filter(y=>y.id!==t.dataset.pend);save();if(x&&to!=='no')addOrder(mkAuto(x,to));render()}
   if(t.dataset.wishBuy){const x=S.wish.find(y=>y.id===t.dataset.wishBuy);S.wish=S.wish.filter(y=>y.id!==t.dataset.wishBuy);save();render();if(x)openOrder('online',x.name,x.price||'')}
@@ -533,8 +544,8 @@ document.addEventListener('click',e=>{
   if(t.dataset.delQ){S.wait=S.wait.filter(x=>x.id!==t.dataset.delQ);save();render()}
   if(t.dataset.delO){if(t.dataset.sure){delOrder(t.dataset.delO)}else{t.dataset.sure=1;t.textContent='تأكيد؟';t.style.width='auto';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='×';t.style.width=''}},3000)}}
 });
-$('mAdd').addEventListener('submit',e=>{e.preventDefault();S.monthItems.push(M(+$('mCat').value,$('mName').value.trim(),$('mQty').value.trim(),+$('mPrice').value||0));e.target.reset();save();render();$('mName').focus()});
-$('wAdd').addEventListener('submit',e=>{e.preventDefault();S.weekItems.push(W($('wName').value.trim(),$('wQty').value.trim(),+$('wPrice').value||0));e.target.reset();save();render();$('wName').focus()});
+$('mAdd').addEventListener('submit',e=>{e.preventDefault();const it=M(+$('mCat').value,$('mName').value.trim(),$('mQty').value.trim(),+$('mPrice').value||0);it.pin=it.est>0;S.monthItems.push(it);e.target.reset();applyPrices();save();render();$('mName').focus();if(!it.pin&&!it.match&&PR)toast('ما لقيت سعره في بنده، اكتبه بنفسك')});
+$('wAdd').addEventListener('submit',e=>{e.preventDefault();const it=W($('wName').value.trim(),$('wQty').value.trim(),+$('wPrice').value||0);it.pin=it.est>0;S.weekItems.push(it);e.target.reset();applyPrices();save();render();$('wName').focus();if(!it.pin&&!it.match&&PR)toast('ما لقيت سعره في بنده، اكتبه بنفسك')});
 const addWait=name=>{if(!name)return;S.wait.push({id:uid(),name,date:dstr(now())});save();render();toast('أُضيف لقائمة الانتظار، تشتريه يوم '+DAYS[S.shopDay])};
 $('wishAdd').addEventListener('submit',e=>{e.preventDefault();S.wish=[...(S.wish||[]),{id:uid(),name:$('wishName').value.trim(),price:+$('wishPrice').value||0,at:Date.now()}];e.target.reset();save();render();toast('ارجع لها بعد يومين')});
 $('qAdd').addEventListener('submit',e=>{e.preventDefault();addWait($('qName').value.trim());e.target.reset()});
@@ -611,8 +622,56 @@ $('autoCopy').addEventListener('click',()=>copy($('autoUrl').value));
 $('autoUrl').value=(/github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://claude.ai/artifact/Rp7CaXAV3FqPJJeryVrs8m')+'#add-';
 readyP.then(ok=>{$('storeNote').textContent=ok?'بياناتك محفوظة في حسابك على Claude.':'بياناتك محفوظة في هذا الجهاز فقط. كل جوال له بياناته.'});
 
+/* Panda prices (prices.json is refreshed daily on GitHub) */
+let PR=null,CAT=[];
+const AR=t=>digits(String(t||'')).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/كجم|كغ|كلغ|كيلوجرام/g,'كيلو').replace(/جرام|غرام|جم/g,'جم');
+const toks=t=>AR(t).split(/[^\p{L}\p{N}.]+/u).filter(w=>w.length>1||/\d/.test(w));
+const STOP=new Set(['من','في','مع','حسب','الحاجه','الاسبوع','اقصى','بحد']);
+const UNITW=new Set(['كيلو','لتر','مل','جم','حبه','حبات','قطعه']);
+const TERMMAP={'خبز':'خبز توست','لبن':'لبن المراعي 2 لتر','حليب':'حليب المراعي طازج 2 لتر','بيض':'بيض 30','جبنه':'جبنة كريمية برطمان 500','لبنه':'لبنة المراعي','زبادي':'زبادي',
+ 'رز بسمتي':'رز بسمتي 10 كيلو','سكر':'سكر 5 كيلو','طحين':'طحين 5 كيلو','زيت طبخ':'زيت طبخ 1.5 لتر','معكرونه':'معكرونة','عدس وبقوليات':'عدس 1 كيلو','صلصه ومعجون طماطم':'معجون طماطم',
+ 'شاي':'شاي','قهوه':'قهوة عربية','تمر':'تمر','عسل او مربي':'عسل','دجاج مجمد':'دجاج مجمد 10','لحم':'لحم غنم','لحم مفروم':'لحم مفروم','سمك':'سمك فيليه','خضار مجمده':'خضار مجمدة',
+ 'مياه':'مياه 330 مل 40','عصائر':'عصير','بسكويت ووجبات خفيفه':'بسكويت','منظف غسيل':'مسحوق غسيل','منعم ملابس':'منعم ملابس','سائل صحون':'سائل غسيل صحون','منظف ارضيات':'منظف أرضيات',
+ 'كلور':'كلوركس','منظف حمامات':'منظف حمامات','اكياس قمامه':'أكياس قمامة','مناديل':'مناديل وجه','ورق حمام':'مناديل حمام','فواكه':null,'خضار طازجه':null,'بهارات وملح':null,'ورق مطبخ':'مناديل مطبخ','شامبو':'شامبو','صابون وسائل يدين':'صابون سائل','معجون اسنان':'معجون أسنان'};
+const core=t=>toks(t).filter(w=>!/\d/.test(w)&&!STOP.has(w)&&!UNITW.has(w));
+const has=(n,w)=>{const b=w.replace(/^ال/,'');return n.includes(w)||(b.length>1&&n.includes(b))};
+const sizeOf=n=>{const m=AR(n).match(/(\d+(?:\.\d+)?)\s*(لتر|كيلو)/);return m?{v:+m[1],u:m[2]}:null};
+function pick(it){
+  if(!CAT.length)return null;
+  const nm=AR(it.name).trim(),term=TERMMAP[nm];if(term===null)return null;
+  const list=term?(PR.terms[term]||[]):CAT,words=core(term||it.name);
+  if(!words.length||!list.length)return null;
+  const okp=list.filter(p=>{const n=AR(p.name);return words.every(w=>has(n,w))});
+  if(!okp.length)return null;
+  const qs=sizeOf(it.qty),ts=sizeOf(term||''),want=ts||qs;
+  const nums=[...toks(term||it.name)].filter(w=>/^\d+(\.\d+)?$/.test(w));
+  let pool=okp.filter(p=>{const ps=sizeOf(p.name);return want?(ps&&ps.u===want.u&&ps.v===want.v):(nums.length?nums.every(x=>toks(p.name).includes(x)):false)});
+  const avail=a=>a.filter(p=>!/غير متوفر/.test(p.avail));
+  let p;
+  if(pool.length){const av=avail(pool);p=(av.length?av:pool).reduce((a,b)=>b.price<a.price?b:a)}
+  else{const av=avail(okp);p=(av.length?av:okp)[0]}
+  let c=1;const ps=sizeOf(p.name);
+  if(qs&&ps&&qs.u===ps.u&&ps.v>0)c=Math.max(1,Math.round(qs.v/ps.v));
+  else{const qm=AR(it.qty).match(/^(\d+)\s*(حب|علب|كيس|اكياس|عبو|كرتون|كراتين|لف|قطع|حزم|برطمان)/);if(qm&&!toks(p.name).includes(qm[1])){const n=+qm[1],pk=AR(p.name).match(/(\d+)\s*[*×x]\s*\d/);c=/كرتون|كراتين/.test(qm[2])||!pk?Math.min(n,40):Math.max(1,Math.ceil(n/+pk[1]))}}
+  return{n:p.name,p:p.price,w:p.was,a:p.avail,c};
+}
+function applyPrices(){
+  if(!CAT.length)return false;let ch=false;
+  for(const it of [...S.monthItems,...S.weekItems]){const m=pick(it);
+    if(JSON.stringify(m)!==JSON.stringify(it.match||null)){it.match=m;ch=true}
+    if(m&&!it.pin){const v=Math.round(m.p*m.c*100)/100;if(v!==it.est){it.est=v;ch=true}}}
+  if(ch)save();return ch;
+}
+async function loadPrices(manual){
+  try{const r=await fetch('prices.json?'+(manual?Date.now():new Date().toDateString().replace(/ /g,'')),{cache:'no-cache'});if(!r.ok)throw 0;
+    PR=await r.json();const seen=new Set();CAT=[];for(const arr of Object.values(PR.terms||{}))for(const p of arr){const k=p.sku||p.name;if(!seen.has(k)){seen.add(k);CAT.push(p)}}
+    applyPrices();render();if(manual)toast('تم تحديث الأسعار من بنده')}
+  catch(e){if(manual)toast('تعذّر جلب الأسعار')}
+}
+
 show();
 setInterval(render,60000);
+readyP.then(()=>loadPrices(false));
 readyP.then(intake);
 
 /* cloud save */
