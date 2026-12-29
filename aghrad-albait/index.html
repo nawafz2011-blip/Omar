@@ -78,6 +78,13 @@ h2{font-size:24px;margin:0 0 4px;line-height:1.2}
 .row.done .nm{text-decoration:line-through;color:var(--mut)}
 .pm{display:block;font-size:13px;color:var(--mut);line-height:1.4;margin-top:2px}.pm s{opacity:.7}.pm .off{color:var(--warn);font-weight:700}.pm button{border:0;background:none;color:var(--ok);text-decoration:underline;padding:0;font-size:13px}
 .src{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin:-4px 0 10px}
+.nmb{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:start;cursor:pointer}.cmpi{font-size:12px;color:var(--sea);white-space:nowrap}
+.row.done .nmb{text-decoration:line-through;color:var(--mut)}
+.cmp{grid-column:1/-1;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:4px}
+.cmp .ren{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mut);margin-bottom:8px}.cmp .ren input{flex:1;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font-size:16px;background:#fff;color:inherit}
+.cmp ul{list-style:none;margin:0;padding:0}.cmp li{display:grid;grid-template-columns:58px minmax(0,1fr) auto 44px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.cmp li span{color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis}.cmp li em{font-style:normal;font-weight:700;white-space:nowrap}.cmp li a{color:var(--sea);font-size:13px;text-align:center}
+.cmp li.best em{color:var(--ok)}.cmp li.best b::after{content:' ✓';color:var(--ok)}.cmpn{margin:6px 0 0;font-size:13px;color:var(--ok);font-weight:700}.cmpn.mut{color:var(--mut);font-weight:400}
 .row .pr{width:78px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;text-align:center}
 .x{border:0;background:none;color:var(--mut);font-size:22px;width:36px;height:36px;border-radius:8px}
 .x:hover{background:var(--soft);color:var(--warn)}
@@ -335,7 +342,7 @@ select.bk{min-height:36px;padding:4px 6px;font-size:14px;width:auto}
   <h3>تسجيل طلب شراء</h3>
   <div class="fields">
     <label>المبلغ المدفوع (ر.س)<input type="number" id="oAmount" min="1" step="0.01" inputmode="decimal" required></label>
-    <label>من أين<select id="oStore"><option>نينجا</option><option>أمازون</option><option>سوبرماركت</option><option>أخرى</option></select></label>
+    <label>من أين<select id="oStore"><option>نينجا</option><option>بنده</option><option>المزرعة</option><option>أمازون</option><option>سوبرماركت</option><option>أخرى</option></select></label>
     <label>نوع الطلب<select id="oBucket"><option value="month">مشتريات الشهر</option><option value="week">طلب الأسبوع</option><option value="reserve">طارئ (من الاحتياطي)</option><option value="rest">مطاعم</option><option value="coffee">قهوة</option><option value="online">مشتريات أونلاين</option></select></label>
     <label>التاريخ<input type="date" id="oDate"></label>
   </div>
@@ -517,7 +524,28 @@ function render(){
 function pmLine(k,i){const m=i.match;if(!m)return '';const disc=m.w&&m.w>m.p;
   const base=`بنده: ${esc(m.n)} · ${fmt(m.p)}${disc?` <s>${fmt(m.w)}</s> <span class="off">عرض</span>`:''}${m.c>1?' × '+m.c:''}`;
   return `<small class="pm">${i.pin?`سعرك اليدوي · ${base} <button data-unpin="${k}" data-id="${esc(i.id)}">استخدم سعر بنده</button>`:base}</small>`}
-function row(k,i,done){return `<div class="row ${done?'done':''}"><input type="checkbox" data-chk="${k}" data-id="${esc(i.id)}" ${done?'checked':''} aria-label="تم شراء ${esc(i.name)}"><span class="nm">${esc(i.name)}${pmLine(k,i)}</span><span class="q">${esc(i.qty||'')}</span><input class="pr" type="number" min="0" inputmode="decimal" value="${esc(i.est)}" data-pr="${k}" data-id="${esc(i.id)}" aria-label="سعر ${esc(i.name)}"><button class="x" data-del="${k}" data-id="${esc(i.id)}" aria-label="حذف ${esc(i.name)}">×</button></div>`}
+let OPEN=null;
+function cmpPanel(k,i){
+  const q=encodeURIComponent(i.name),c=x=>x&&x.c>1?' × '+x.c:'';
+  const rows=[];const pm=i.match,nm=i.nmatch;
+  const tot=x=>x?Math.round(x.p*x.c*100)/100:null,tp=tot(pm),tn=tot(nm);
+  const ap=pm&&amtOf(pm.n),an=nm&&amtOf(nm.n);let best=null,diff='';
+  const dt=PR&&PR.updated?' · أسعار '+new Date(PR.updated).toLocaleDateString('ar-SA',{day:'numeric',month:'long'}):'';
+  if(tp!=null&&tn!=null){
+    if(ap&&an&&ap.d===an.d){const up=pm.p/ap.q*1000,un=nm.p/an.q*1000,u=ap.d==='v'?'اللتر':'الكيلو';
+      if(Math.abs(up-un)>0.005){best=up<un?tp:tn;diff=`${up<un?'بنده':'نينجا'} أرخص: سعر ${u} ${fmt(Math.min(up,un))} مقابل ${fmt(Math.max(up,un))}`}}
+    else if(!ap&&!an){const kp=packOf(pm.n),kn=packOf(nm.n);
+      if(kp&&kn&&kp!==kn){const up=pm.p/kp,un=nm.p/kn;if(Math.abs(up-un)>0.005){best=up<un?tp:tn;diff=`${up<un?'بنده':'نينجا'} أرخص: سعر الحبة ${fmt(Math.min(up,un))} مقابل ${fmt(Math.max(up,un))}`}}
+      else if(kp===kn&&tp!==tn){best=Math.min(tp,tn);diff=`${tp<tn?'بنده':'نينجا'} أرخص بـ ${fmt(Math.abs(tp-tn))} ريال`}
+      else if(tp!==tn)diff='الأحجام مختلفة، شيك على الاسم قبل ما تقارن'}
+    else diff='الأحجام مختلفة، شيك على الاسم قبل ما تقارن';}
+  rows.push(`<li class="${tp!=null&&tp===best?'best':''}"><b>بنده</b><span>${pm?esc(pm.n):'ما لقيته'}</span><em>${pm?fmt(tp)+' ر.س'+c(pm):'—'}</em><a href="https://panda.sa/ar/plp?search_key=${q}" target="_blank" rel="noopener">افتح</a></li>`);
+  rows.push(`<li class="${tn!=null&&tn===best?'best':''}"><b>نينجا</b><span>${nm?esc(nm.n):'ما لقيته'}</span><em>${nm?fmt(tn)+' ر.س'+c(nm):'—'}</em><a href="${nm&&nm.u?'https://ananinja.com'+esc(nm.u):'https://ananinja.com/sa/ar/search?q='+q}" target="_blank" rel="noopener">افتح</a></li>`);
+  rows.push(`<li><b>أمازون</b><span>أمازون يمنع قراءة أسعاره آلياً</span><em>—</em><a href="https://www.amazon.sa/s?k=${q}&i=grocery" target="_blank" rel="noopener">ابحث</a></li>`);
+  rows.push(`<li><b>المزرعة</b><span>تطبيق فقط بدون موقع</span><em>—</em><span></span></li>`);
+  return `<div class="cmp"><label class="ren">اسم المنتج <input value="${esc(i.name)}" data-ren="${k}" data-id="${esc(i.id)}" aria-label="تعديل اسم المنتج"></label><ul>${rows.join('')}</ul>${diff?`<p class="cmpn ${best==null?'mut':''}">${diff}${dt}</p>`:''}</div>`;
+}
+function row(k,i,done){const op=OPEN===k+i.id;return `<div class="row ${done?'done':''} ${op?'open':''}"><input type="checkbox" data-chk="${k}" data-id="${esc(i.id)}" ${done?'checked':''} aria-label="تم شراء ${esc(i.name)}"><span class="nm"><button class="nmb" data-open="${k}" data-id="${esc(i.id)}" aria-expanded="${op}">${esc(i.name)} <span class="cmpi">${op?'▴':'قارن ▾'}</span></button>${pmLine(k,i)}</span><span class="q">${esc(i.qty||'')}</span><input class="pr" type="number" min="0" inputmode="decimal" value="${esc(i.est)}" data-pr="${k}" data-id="${esc(i.id)}" aria-label="سعر ${esc(i.name)}"><button class="x" data-del="${k}" data-id="${esc(i.id)}" aria-label="حذف ${esc(i.name)}">×</button>${op?cmpPanel(k,i):''}</div>`}
 function setNote(){const b=+$('setBudget').value||0,m=+$('setMonthly').value||0,w=+$('setWeekly').value||0,r=b-m-4*w;$('setNote').innerHTML=r<0?`<div class="note warn">التوزيع أكبر من الميزانية بـ ${fmt(-r)} ريال. قلّل مشتريات الشهر أو الأسبوع.</div>`:`<div class="note ok">الاحتياطي الشهري: ${fmt(r)} ريال.</div>`}
 
 /* views */
@@ -530,10 +558,12 @@ document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.chk){const c=checks(t.dataset.chk);c.ids=t.checked?[...new Set([...c.ids,t.dataset.id])]:c.ids.filter(x=>x!==t.dataset.id);save();render()}
   if(t.dataset.bucket){const o=orders.find(x=>x.id===t.dataset.bucket);if(o){o.bucket=t.value;persistLocal();render();readyP.then(()=>{if(dbReady)db.doc(ordPath+'/'+o.id).set(o).catch(()=>{})})}}
+  if(t.dataset.ren){const arr=t.dataset.ren==='m'?S.monthItems:S.weekItems,it=arr.find(x=>x.id===t.dataset.id),v=t.value.trim();if(it&&v&&v!==it.name){it.name=v;it.pin=false;applyPrices();save();render();toast('تم تعديل الاسم وتحديث السعر')}}
   if(t.dataset.pr){const arr=t.dataset.pr==='m'?S.monthItems:S.weekItems,it=arr.find(x=>x.id===t.dataset.id);if(it){it.est=Math.max(0,+t.value||0);it.pin=true;save();render()}}
 });
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.open){const key=t.dataset.open+t.dataset.id;OPEN=OPEN===key?null:key;render();return}
   if(t.dataset.del){const k=t.dataset.del==='m'?'monthItems':'weekItems';S[k]=S[k].filter(x=>x.id!==t.dataset.id);save();render()}
   if(t.dataset.unpin){const arr=t.dataset.unpin==='m'?S.monthItems:S.weekItems,it=arr.find(x=>x.id===t.dataset.id);if(it){it.pin=false;applyPrices();render()}}
   if(t.dataset.priceRefresh!==undefined){loadPrices(true)}
@@ -623,7 +653,7 @@ $('autoUrl').value=(/github\.io$/.test(location.hostname)?location.origin+locati
 readyP.then(ok=>{$('storeNote').textContent=ok?'بياناتك محفوظة في حسابك على Claude.':'بياناتك محفوظة في هذا الجهاز فقط. كل جوال له بياناته.'});
 
 /* Panda prices (prices.json is refreshed daily on GitHub) */
-let PR=null,CAT=[];
+let PR=null,CAT=[],NCAT=[];
 const AR=t=>digits(String(t||'')).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/كجم|كغ|كلغ|كيلوجرام/g,'كيلو').replace(/جرام|غرام|جم/g,'جم');
 const toks=t=>AR(t).split(/[^\p{L}\p{N}.]+/u).filter(w=>w.length>1||/\d/.test(w));
 const STOP=new Set(['من','في','مع','حسب','الحاجه','الاسبوع','اقصى','بحد']);
@@ -636,36 +666,41 @@ const TERMMAP={'خبز':'خبز توست','لبن':'لبن المراعي 2 لت
 const core=t=>toks(t).filter(w=>!/\d/.test(w)&&!STOP.has(w)&&!UNITW.has(w));
 const has=(n,w)=>{const b=w.replace(/^ال/,'');return n.includes(w)||(b.length>1&&n.includes(b))};
 const sizeOf=n=>{const m=AR(n).match(/(\d+(?:\.\d+)?)\s*(لتر|كيلو)/);return m?{v:+m[1],u:m[2]}:null};
-function pick(it){
-  if(!CAT.length)return null;
+const packOf=n=>{n=AR(n).replace(/\d+\s*[*×x]\s*\d+\s*سم/g,'');const m=n.match(/(\d+)\s*[*×x]\s*\d/)||n.match(/\d\s*[*×x]\s*(\d+)\s*(?:حب|قطع)/)||n.match(/(?:عبوه|حزمه|مجموعه)\s*(?:من\s*)?(\d+)/)||n.match(/(\d+)\s*(?:حبات|حبه|قطع|قطعه|اكياس|كيس|علب|منديل|رول|لفه)(?!\s*\d)/);return m?+m[1]:0};
+const amtOf=n=>{const a=AR(n),m=a.match(/(\d+(?:\.\d+)?)\s*(لتر|كيلو|جم|مل)(?![\p{L}])/u);if(!m)return null;const v=+m[1]*(m[2]==='لتر'||m[2]==='كيلو'?1000:1),d=m[2]==='لتر'||m[2]==='مل'?'v':'w';const pk=(a.match(/(\d+)\s*[*×x]\s*\d/)||a.match(/\d\s*[*×x]\s*(\d+)/)||a.match(/(\d+)\s*(?:حبات|حبه|قطع|قطعه)/)||[0,1])[1];return{q:v*(+pk||1),d}};
+function pick(it,src,cat,strict){
+  src=src||PR.terms;cat=cat||CAT;
+  if(!cat.length)return null;
   const nm=AR(it.name).trim(),term=TERMMAP[nm];if(term===null)return null;
-  const list=term?(PR.terms[term]||[]):CAT,words=core(term||it.name);
+  const list=term?(src[term]||[]):cat,words=core(term||it.name);
   if(!words.length||!list.length)return null;
   const okp=list.filter(p=>{const n=AR(p.name);return words.every(w=>has(n,w))});
   if(!okp.length)return null;
-  const qs=sizeOf(it.qty),ts=sizeOf(term||''),want=ts||qs;
+  const qs=sizeOf(it.qty||''),ts=sizeOf(term||it.name),want=ts||qs;
   const nums=[...toks(term||it.name)].filter(w=>/^\d+(\.\d+)?$/.test(w));
   let pool=okp.filter(p=>{const ps=sizeOf(p.name);return want?(ps&&ps.u===want.u&&ps.v===want.v):(nums.length?nums.every(x=>toks(p.name).includes(x)):false)});
-  const avail=a=>a.filter(p=>!/غير متوفر/.test(p.avail));
+  const avail=a=>a.filter(p=>!/غير متوفر/.test(p.avail||''));
   let p;
   if(pool.length){const av=avail(pool);p=(av.length?av:pool).reduce((a,b)=>b.price<a.price?b:a)}
-  else{const av=avail(okp);p=(av.length?av:okp)[0]}
+  else{if(strict&&(want||nums.length))return null;const av=avail(okp);p=(av.length?av:okp)[0]}
   let c=1;const ps=sizeOf(p.name);
   if(qs&&ps&&qs.u===ps.u&&ps.v>0)c=Math.max(1,Math.round(qs.v/ps.v));
-  else{const qm=AR(it.qty).match(/^(\d+)\s*(حب|علب|كيس|اكياس|عبو|كرتون|كراتين|لف|قطع|حزم|برطمان)/);if(qm&&!toks(p.name).includes(qm[1])){const n=+qm[1],pk=AR(p.name).match(/(\d+)\s*[*×x]\s*\d/);c=/كرتون|كراتين/.test(qm[2])||!pk?Math.min(n,40):Math.max(1,Math.ceil(n/+pk[1]))}}
-  return{n:p.name,p:p.price,w:p.was,a:p.avail,c};
+  else{const qm=AR(it.qty||'').match(/^(\d+)\s*(حب|علب|كيس|اكياس|عبو|كرتون|كراتين|لف|قطع|حزم|برطمان)/);if(qm&&!toks(p.name).includes(qm[1])){const n=+qm[1],pk=packOf(p.name);c=/كرتون|كراتين/.test(qm[2])||!pk?Math.min(n,40):Math.max(1,Math.ceil(n/pk))}}
+  return{n:p.name,p:p.price,w:p.was,c,...(p.path?{u:p.path}:{})};
 }
 function applyPrices(){
   if(!CAT.length)return false;let ch=false;
-  for(const it of [...S.monthItems,...S.weekItems]){const m=pick(it);
+  for(const it of [...S.monthItems,...S.weekItems]){const m=pick(it),n=NCAT.length?pick(it,PR.ninja,NCAT,true):null;
     if(JSON.stringify(m)!==JSON.stringify(it.match||null)){it.match=m;ch=true}
+    if(JSON.stringify(n)!==JSON.stringify(it.nmatch||null)){it.nmatch=n;ch=true}
     if(m&&!it.pin){const v=Math.round(m.p*m.c*100)/100;if(v!==it.est){it.est=v;ch=true}}}
   if(ch)save();return ch;
 }
 async function loadPrices(manual){
   try{const r=await fetch('prices.json?'+(manual?Date.now():new Date().toDateString().replace(/ /g,'')),{cache:'no-cache'});if(!r.ok)throw 0;
     PR=await r.json();const seen=new Set();CAT=[];for(const arr of Object.values(PR.terms||{}))for(const p of arr){const k=p.sku||p.name;if(!seen.has(k)){seen.add(k);CAT.push(p)}}
-    applyPrices();render();if(manual)toast('تم تحديث الأسعار من بنده')}
+    NCAT=[];const ns=new Set();for(const arr of Object.values(PR.ninja||{}))for(const p of arr){if(!ns.has(p.path)){ns.add(p.path);NCAT.push(p)}}
+    applyPrices();render();if(manual)toast('تم تحديث الأسعار')}
   catch(e){if(manual)toast('تعذّر جلب الأسعار')}
 }
 
