@@ -653,8 +653,10 @@ function parseAmt(t){t=digits(String(t||'')).replace(/٫/g,'.').replace(/[٬،]/
 function intakePay(h){
   const m=h.match(/^pay\/([^\/]*)\/?(.*)$/i);if(!m)return false;
   history.replaceState(null,'','#home');show();
-  const amount=parseAmt(m[1]);if(!(amount>0))return true;
-  const merchant=m[2].replace(/\+/g,' ').trim(),t=Date.now(),id='auto-'+t+'-'+Math.round(amount*100);
+  let a1=m[1],mer=m[2];
+  if(!mer&&/[A-Za-z\u0621-\u064A]{2}/.test(a1.replace(/SAR|ر\.?س|ريال/gi,''))){mer=a1.replace(/[\d٠-٩.,٫٬]+|SAR|ر\.?س|ريال/gi,' ').replace(/\s+/g,' ').trim()}
+  const amount=parseAmt(a1);if(!(amount>0))return true;
+  const merchant=mer.replace(/\+/g,' ').trim(),t=Date.now(),id='auto-'+t+'-'+Math.round(amount*100);
   const dup=o=>Math.abs((o.amount||0)-amount)<0.005&&(o.merchant||'')===merchant&&/^auto-(\d{13})-/.test(o.id)&&t-+o.id.split('-')[1]<10*60e3;
   if(orders.some(dup)||(S.pending||[]).some(dup))return true;
   route({id,amount,merchant});return true;
