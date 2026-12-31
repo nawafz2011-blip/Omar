@@ -79,6 +79,9 @@ h2{font-size:24px;margin:0 0 4px;line-height:1.2}
 .pm{display:block;font-size:13px;color:var(--mut);line-height:1.4;margin-top:2px}.pm s{opacity:.7}.pm .off{color:var(--warn);font-weight:700}.pm button{border:0;background:none;color:var(--ok);text-decoration:underline;padding:0;font-size:13px}
 .src{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin:-4px 0 10px}
 .nmb{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:start;cursor:pointer}.cmpi{font-size:12px;color:var(--sea);white-space:nowrap}
+.pen{border:0;background:none;color:var(--sea);font-size:17px;padding:2px 8px;cursor:pointer;vertical-align:middle}
+.nm.edit{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ein{flex:1 1 140px;min-width:0;padding:8px 10px;border:1.5px solid var(--sea);border-radius:8px;font-size:16px;background:#fff;color:inherit}.ein.q2{flex:0 1 90px}
+.eok{border:0;background:var(--sea);color:#fff;border-radius:8px;padding:8px 12px;font-size:15px;font-weight:700}
 .row.done .nmb{text-decoration:line-through;color:var(--mut)}
 .cmp{grid-column:1/-1;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:4px}
 .cmp .ren{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mut);margin-bottom:8px}.cmp .ren input{flex:1;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font-size:16px;background:#fff;color:inherit}
@@ -524,7 +527,7 @@ function render(){
 function pmLine(k,i){const m=i.match;if(!m)return '';const disc=m.w&&m.w>m.p;
   const base=`بنده: ${esc(m.n)} · ${fmt(m.p)}${disc?` <s>${fmt(m.w)}</s> <span class="off">عرض</span>`:''}${m.c>1?' × '+m.c:''}`;
   return `<small class="pm">${i.pin?`سعرك اليدوي · ${base} <button data-unpin="${k}" data-id="${esc(i.id)}">استخدم سعر بنده</button>`:base}</small>`}
-let OPEN=null;
+let OPEN=null,EDIT=null;
 function cmpPanel(k,i){
   const q=encodeURIComponent(i.name),c=x=>x&&x.c>1?' × '+x.c:'';
   const rows=[];const pm=i.match,nm=i.nmatch;
@@ -545,7 +548,10 @@ function cmpPanel(k,i){
   rows.push(`<li><b>المزرعة</b><span>تطبيق فقط بدون موقع</span><em>—</em><span></span></li>`);
   return `<div class="cmp"><label class="ren">اسم المنتج <input value="${esc(i.name)}" data-ren="${k}" data-id="${esc(i.id)}" aria-label="تعديل اسم المنتج"></label><ul>${rows.join('')}</ul>${diff?`<p class="cmpn ${best==null?'mut':''}">${diff}${dt}</p>`:''}</div>`;
 }
-function row(k,i,done){const op=OPEN===k+i.id;return `<div class="row ${done?'done':''} ${op?'open':''}"><input type="checkbox" data-chk="${k}" data-id="${esc(i.id)}" ${done?'checked':''} aria-label="تم شراء ${esc(i.name)}"><span class="nm"><button class="nmb" data-open="${k}" data-id="${esc(i.id)}" aria-expanded="${op}">${esc(i.name)} <span class="cmpi">${op?'▴':'قارن ▾'}</span></button>${pmLine(k,i)}</span><span class="q">${esc(i.qty||'')}</span><input class="pr" type="number" min="0" inputmode="decimal" value="${esc(i.est)}" data-pr="${k}" data-id="${esc(i.id)}" aria-label="سعر ${esc(i.name)}"><button class="x" data-del="${k}" data-id="${esc(i.id)}" aria-label="حذف ${esc(i.name)}">×</button>${op?cmpPanel(k,i):''}</div>`}
+function row(k,i,done){const op=OPEN===k+i.id,ed=EDIT===k+i.id;
+  const nm=ed?`<span class="nm edit"><input class="ein" value="${esc(i.name)}" data-ren="${k}" data-id="${esc(i.id)}" aria-label="اسم المنتج" placeholder="اسم المنتج"><input class="ein q2" value="${esc(i.qty||'')}" data-reqty="${k}" data-id="${esc(i.id)}" aria-label="الكمية" placeholder="الكمية"><button class="eok" data-edit-done="1">تم ✓</button></span>`
+   :`<span class="nm"><button class="nmb" data-open="${k}" data-id="${esc(i.id)}" aria-expanded="${op}">${esc(i.name)} <span class="cmpi">${op?'▴':'قارن ▾'}</span></button><button class="pen" data-edit="${k}" data-id="${esc(i.id)}" aria-label="تعديل اسم ${esc(i.name)}">✎</button>${pmLine(k,i)}</span>`;
+  return `<div class="row ${done?'done':''} ${op?'open':''}"><input type="checkbox" data-chk="${k}" data-id="${esc(i.id)}" ${done?'checked':''} aria-label="تم شراء ${esc(i.name)}">${nm}<span class="q">${esc(i.qty||'')}</span><input class="pr" type="number" min="0" inputmode="decimal" value="${esc(i.est)}" data-pr="${k}" data-id="${esc(i.id)}" aria-label="سعر ${esc(i.name)}"><button class="x" data-del="${k}" data-id="${esc(i.id)}" aria-label="حذف ${esc(i.name)}">×</button>${op?cmpPanel(k,i):''}</div>`}
 function setNote(){const b=+$('setBudget').value||0,m=+$('setMonthly').value||0,w=+$('setWeekly').value||0,r=b-m-4*w;$('setNote').innerHTML=r<0?`<div class="note warn">التوزيع أكبر من الميزانية بـ ${fmt(-r)} ريال. قلّل مشتريات الشهر أو الأسبوع.</div>`:`<div class="note ok">الاحتياطي الشهري: ${fmt(r)} ريال.</div>`}
 
 /* views */
@@ -558,11 +564,15 @@ document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.chk){const c=checks(t.dataset.chk);c.ids=t.checked?[...new Set([...c.ids,t.dataset.id])]:c.ids.filter(x=>x!==t.dataset.id);save();render()}
   if(t.dataset.bucket){const o=orders.find(x=>x.id===t.dataset.bucket);if(o){o.bucket=t.value;persistLocal();render();readyP.then(()=>{if(dbReady)db.doc(ordPath+'/'+o.id).set(o).catch(()=>{})})}}
-  if(t.dataset.ren){const arr=t.dataset.ren==='m'?S.monthItems:S.weekItems,it=arr.find(x=>x.id===t.dataset.id),v=t.value.trim();if(it&&v&&v!==it.name){it.name=v;it.pin=false;applyPrices();save();render();toast('تم تعديل الاسم وتحديث السعر')}}
+  if(t.dataset.ren){const arr=t.dataset.ren==='m'?S.monthItems:S.weekItems,it=arr.find(x=>x.id===t.dataset.id),v=t.value.trim();if(it&&v&&v!==it.name){it.name=v;it.pin=false;applyPrices();save();if(!EDIT)render();toast('تم تعديل الاسم وتحديث السعر')}}
+  if(t.dataset.reqty){const arr=t.dataset.reqty==='m'?S.monthItems:S.weekItems,it=arr.find(x=>x.id===t.dataset.id),v=t.value.trim();if(it&&v!==(it.qty||'')){it.qty=v;it.pin=false;applyPrices();save()}}
   if(t.dataset.pr){const arr=t.dataset.pr==='m'?S.monthItems:S.weekItems,it=arr.find(x=>x.id===t.dataset.id);if(it){it.est=Math.max(0,+t.value||0);it.pin=true;save();render()}}
 });
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('ein')){e.preventDefault();e.target.blur();EDIT=null;render()}});
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.edit){EDIT=t.dataset.edit+t.dataset.id;render();const f=document.querySelector('.ein');if(f){f.focus();f.select()}return}
+  if(t.dataset.editDone){document.activeElement&&document.activeElement.blur&&document.activeElement.blur();EDIT=null;render();return}
   if(t.dataset.open){const key=t.dataset.open+t.dataset.id;OPEN=OPEN===key?null:key;render();return}
   if(t.dataset.del){const k=t.dataset.del==='m'?'monthItems':'weekItems';S[k]=S[k].filter(x=>x.id!==t.dataset.id);save();render()}
   if(t.dataset.unpin){const arr=t.dataset.unpin==='m'?S.monthItems:S.weekItems,it=arr.find(x=>x.id===t.dataset.id);if(it){it.pin=false;applyPrices();render()}}
