@@ -332,6 +332,11 @@ select.bk{min-height:36px;padding:4px 6px;font-size:14px;width:auto}
     <div class="card" id="auto">
       <h2 style="font-size:20px">التسجيل التلقائي من Apple Pay</h2>
       <p class="lead">كل ما تدفع بالبطاقة عن طريق Apple Pay، الآيفون يرسل المبلغ واسم المتجر لهذي الصفحة، وتنسجّل لحالها. البقالة تروح للبيت، والمطاعم والكوفيهات تروح لأقسامها، وشي إن ونمشي وغيرها تروح لأونلاين. أمازون ونون وأي متجر ما أعرفه يطلع لك في «الخطة» عشان تختار القسم.</p>
+      <ol class="lead" style="padding-inline-start:20px;margin:0 0 10px">
+        <li>الاختصارات ← التحكم التلقائي ← + ← المحفظة. خلّ «التحكم التلقائي» شغّال.</li>
+        <li>من البحث تحت أضف «URL»، والصق الرابط تحت، وبعده اضغط «المبلغ»، واكتب <b>/</b>، واضغط «التاجر».</li>
+        <li>أضف «فتح عناوين URL». خلاص.</li>
+      </ol>
       <p style="margin:0 0 6px">الرابط اللي تحطه في الاختصار:</p>
       <input type="text" id="autoUrl" readonly value="">
       <p class="lead" id="storeNote" style="margin-top:10px"></p>
@@ -643,23 +648,38 @@ const REST=/hungerstation|jahez|toyou|mrsool|keeta|careem|talabat|chefz|mcdonald
 const ONLINE=/shein|namshi|niceone|trendyol|aliexpress|temu|ounass|centrepoint|zara|sivvi|6thstreet|jarir|extra|ikea|homecentre/i;
 const ASK=/amazon|noon|امازون|أمازون|نون/i;
 const digits=t=>String(t).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
-function mkAuto(x,to){const dt=new Date(x.date+'T12:00'),day=dt.getDate();return{id:x.id,date:x.date,month:x.date.slice(0,7),week:weekOf(day),amount:x.amount,store:x.store||x.merchant||'أخرى',bucket:(to&&to!=='home')?to:((day<=7&&x.amount>=300)?'month':'week'),note:'من Apple Pay'+(x.merchant?' · '+x.merchant:''),at:Date.now(),auto:1}}
-function intake(){
-  let h=digits(decodeURIComponent(location.hash.slice(1)));
-  const m=h.match(/^add-([0-9]+)(?:-([^-]*))?(?:-([0-9]+))?/i);if(!m)return;
+function mkAuto(x,to){const dt=new Date(x.date+'T12:00'),day=dt.getDate();return{id:x.id,date:x.date,month:x.date.slice(0,7),week:weekOf(day),amount:x.amount,store:x.store||x.merchant||'أخرى',bucket:(to&&to!=='home')?to:((day<=7&&x.amount>=300)?'month':'week'),merchant:x.merchant||'',note:'من Apple Pay'+(x.merchant?' · '+x.merchant:''),at:Date.now(),auto:1}}
+function parseAmt(t){t=digits(String(t||'')).replace(/٫/g,'.').replace(/[٬،]/g,',').replace(/,(?=\d{3}(?:\D|$))/g,'').replace(/,/g,'.');const m=t.match(/\d+(?:\.\d+)?/);return m?Math.round(+m[0]*100)/100:0}
+function intakePay(h){
+  const m=h.match(/^pay\/([^\/]*)\/?(.*)$/i);if(!m)return false;
   history.replaceState(null,'','#home');show();
-  const amount=Math.round(+m[1])/100;if(!(amount>0))return;
-  const merchant=(m[2]||'').trim(),stamp=m[3]||String(Date.now()),id='auto-'+stamp+'-'+m[1];
-  if(orders.some(o=>o.id===id)||(S.pending||[]).some(p=>p.id===id))return;
+  const amount=parseAmt(m[1]);if(!(amount>0))return true;
+  const merchant=m[2].replace(/\+/g,' ').trim(),t=Date.now(),id='auto-'+t+'-'+Math.round(amount*100);
+  const dup=o=>Math.abs((o.amount||0)-amount)<0.005&&(o.merchant||'')===merchant&&/^auto-(\d{13})-/.test(o.id)&&t-+o.id.split('-')[1]<10*60e3;
+  if(orders.some(dup)||(S.pending||[]).some(dup))return true;
+  route({id,amount,merchant});return true;
+}
+function route({id,amount,merchant}){
   const g=ASK.test(merchant)?null:GROC.find(([r])=>r.test(merchant)),x={id,amount,merchant,date:dstr(now()),store:g?.[1]};
   const to=ASK.test(merchant)?null:g?'home':COFFEE.test(merchant)?'coffee':REST.test(merchant)?'rest':ONLINE.test(merchant)?'online':null;
   const LBL={home:'البيت',coffee:'القهوة',rest:'المطاعم',online:'أونلاين'};
   if(to){addOrder(mkAuto(x,to));toast('سُجّل تلقائياً في '+LBL[to]+': '+fmt(amount)+' ر.س')}
   else{S.pending=[...(S.pending||[]),x];save();render();toast('عملية من '+(merchant||'متجر غير معروف')+' تحتاج قرارك')}
 }
+function intake(){
+  let raw='';try{raw=decodeURIComponent(location.hash.slice(1))}catch(e){raw=location.hash.slice(1)}
+  if(intakePay(raw))return;
+  let h=digits(raw);
+  const m=h.match(/^add-([0-9]+)(?:-([^-]*))?(?:-([0-9]+))?/i);if(!m)return;
+  history.replaceState(null,'','#home');show();
+  const amount=Math.round(+m[1])/100;if(!(amount>0))return;
+  const merchant=(m[2]||'').trim(),stamp=m[3]||String(Date.now()),id='auto-'+stamp+'-'+m[1];
+  if(orders.some(o=>o.id===id)||(S.pending||[]).some(p=>p.id===id))return;
+  route({id,amount,merchant});
+}
 addEventListener('hashchange',()=>readyP.then(intake));
 $('autoCopy').addEventListener('click',()=>copy($('autoUrl').value));
-$('autoUrl').value=(/github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://claude.ai/artifact/Rp7CaXAV3FqPJJeryVrs8m')+'#add-';
+$('autoUrl').value=(/github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://claude.ai/artifact/Rp7CaXAV3FqPJJeryVrs8m')+'#pay/';
 readyP.then(ok=>{$('storeNote').textContent=ok?'بياناتك محفوظة في حسابك على Claude.':'بياناتك محفوظة في هذا الجهاز فقط. كل جوال له بياناته.'});
 
 /* Panda prices (prices.json is refreshed daily on GitHub) */
